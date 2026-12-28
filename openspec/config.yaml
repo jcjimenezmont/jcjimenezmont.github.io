@@ -1,0 +1,10 @@
+schema: spec-driven
+context: |
+  Portfolio target is jcjimenezmont/jcjimenezmont.github.io at https://jcjimenezmont.github.io/.
+  Keep the GitHub profile repository independent. Use static Astro and minimal dependencies.
+  English only. Use confirmed public information and exclude proprietary employer data.
+rules:
+  specs:
+    - Include observable acceptance scenarios within the current change only.
+  tasks:
+    - Include verification steps and identify prerequisites.
