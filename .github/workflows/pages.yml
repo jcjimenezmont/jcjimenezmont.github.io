@@ -1,0 +1,12 @@
+name: Pages dry run
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dry-run:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
