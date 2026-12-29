@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from "astro/types";
+type Props = HTMLAttributes<"a"> & { href: string };
+---
+
+<a {...Astro.props} class:list={["link", Astro.props.class]}>
+  <slot />
+</a>

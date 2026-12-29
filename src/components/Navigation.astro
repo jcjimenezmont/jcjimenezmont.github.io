@@ -1,0 +1,47 @@
+---
+import { labels, type Destination } from "../data/interface";
+interface Props {
+  links: Destination[];
+}
+---
+
+<nav aria-label={labels.navigation}>
+  <button
+    hidden
+    id="menu"
+    type="button"
+    aria-controls="sections"
+    aria-expanded="false"
+  >
+    {labels.menu}
+  </button>
+  <ul id="sections">
+    {Astro.props.links.map(({ label, href, current }) => (
+      <li>
+        <a {href} aria-current={current ? "page" : undefined}>
+          {label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+<script>
+  const menu = document.querySelector<HTMLButtonElement>("#menu")!;
+  const nav = menu.closest("nav")!;
+  function expand(open: boolean) {
+    menu.setAttribute("aria-expanded", String(open));
+  }
+  menu.addEventListener("click", () =>
+    expand(menu.getAttribute("aria-expanded") !== "true"),
+  );
+  nav.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.offsetWidth) {
+      expand(false);
+      menu.focus();
+    }
+  });
+  nav.addEventListener("click", (event) => {
+    if (event.target instanceof HTMLAnchorElement) expand(false);
+  });
+  menu.hidden = false;
+</script>

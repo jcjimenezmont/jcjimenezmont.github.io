@@ -1,0 +1,157 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Button from "../components/Button.astro";
+import Link from "../components/Link.astro";
+import ContentCard from "../components/ContentCard.astro";
+const links = ["Typography", "Controls", "Entries"].map((label) => ({
+  label,
+  href: "#" + label.toLowerCase(),
+}));
+---
+
+<Layout
+  title="Fieldnotes — Design system"
+  brand={{ label: "Fieldnotes", href: "#top" }}
+  {links}
+>
+  <section class="intro">
+    <div>
+      <p class="eyebrow mb-6">Design system &nbsp; / &nbsp; 01</p>
+      <h1>
+        Structure
+        <br />
+        and <em class="text-accent not-italic">rhythm.</em>
+      </h1>
+      <p class="text-muted text-xl mt-6 max-w-sm">
+        A study of type, space and interaction for an engineering journal.
+      </p>
+      <div class="flex flex-wrap gap-6 items-center mt-8">
+        <form action="#controls">
+          <Button type="submit">View controls ↓</Button>
+        </form>
+        <Link href="#typography">Type scale</Link>
+      </div>
+    </div>
+    <figure>
+      <div class="drawing" aria-hidden="true">
+        {[0, 1, 2].map((n) => (
+          <div class="plane" style={`--n:${n}`}>
+            {Array.from({ length: 64 }, () => (
+              <i />
+            ))}
+          </div>
+        ))}
+      </div>
+      <figcaption class="flex justify-between font-mono text-xs text-muted">
+        <span>Fig. 01</span> Exploded grid / 8 × 8
+      </figcaption>
+    </figure>
+  </section>
+  <section id="typography">
+    <p class="eyebrow">01 / Typography</p>
+    <div class="prose">
+      <h2>A measure for reading</h2>
+      <p>
+        Line length sets the pace of a paragraph. A generous margin gives the
+        eye a place to rest before returning to the start of the next line.
+      </p>
+      <h3>Technical notation</h3>
+      <pre tabindex="0"><code>grid-template-columns: repeat(8, minmax(0, 1fr));</code></pre>
+      <p>
+        Token example: <code>component.navigation.current.background</code>
+      </p>
+    </div>
+  </section>
+  <section id="controls">
+    <p class="eyebrow">02 / Controls</p>
+    <div>
+      <h2>Interaction states</h2>
+      <form action="#entries" class="flex flex-wrap items-center gap-4 my-6">
+        <Button type="submit">Continue ↓</Button>
+        <Button variant="secondary" type="submit" formaction="#typography">
+          Previous ↑
+        </Button>
+        <Button disabled>Disabled</Button>
+        <Link href="#top">Back to top ↑</Link>
+      </form>
+      <p class="text-muted">Hover, tab or press to inspect each control.</p>
+    </div>
+  </section>
+  <section id="entries">
+    <p class="eyebrow">03 / Entries</p>
+    <div>
+      <h2 class="mb-6">Content card</h2>
+      <ContentCard
+        title="The modular grid"
+        href="#typography"
+        description="How a common unit connects the page margin to the smallest typographic detail."
+        tags={["Layout", "Typography"]}
+      />
+    </div>
+  </section>
+</Layout>
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 2fr);
+    padding-block: clamp(3rem, 6vw, 5rem);
+    gap: 2rem;
+  }
+  section + section {
+    border-top: 1px solid var(--color-rule);
+  }
+  .intro {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+  }
+  figure {
+    padding-inline: 6%;
+  }
+  .drawing {
+    position: relative;
+    aspect-ratio: 1.2;
+    color: var(--color-accent);
+    margin-bottom: 1.5rem;
+  }
+  .drawing:before,
+  .drawing:after {
+    content: "";
+    position: absolute;
+    inset: 23% 6%;
+    border-inline: 1px dashed var(--color-muted);
+  }
+  .drawing:after {
+    inset: 0 50% 0 auto;
+    border-right: 0;
+  }
+  .plane {
+    position: absolute;
+    width: 62%;
+    aspect-ratio: 1;
+    left: 19%;
+    top: calc(-12% + var(--n) * 25%);
+    transform: scaleY(0.5) rotate(45deg);
+    background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    border: 2px solid;
+    z-index: calc(3 - var(--n));
+  }
+  i {
+    border: 1px solid var(--color-rule);
+  }
+  .plane:first-child i:nth-child(9n + 3),
+  .plane:first-child i:nth-child(9n + 4) {
+    background: currentColor;
+  }
+  @media (width<48rem) {
+    section,
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    figure {
+      width: min(100%, 24rem);
+      margin: auto;
+    }
+  }
+</style>
