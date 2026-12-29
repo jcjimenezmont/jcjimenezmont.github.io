@@ -10,7 +10,7 @@ Read [the architecture and roadmap](openspec/architecture.md) and the relevant O
 
 - Use Astro 7 static output and Node.js 24 LTS. Pin an exact supported 24.x patch in .nvmrc at bootstrap, declare engines.node as `>=24 <25` and use the same file locally and in Actions. Recheck compatibility on upgrades.
 - Commit package-lock.json. Use npm ci for clean installs. Review intentional dependency and lockfile updates together. Justify each dependency.
-- Use npm run dev (development server), npm run preview (local production preview), npm run lint (ESLint), npm run format (Prettier write), npm run format:check (Prettier check), npm run check (astro check with strict TypeScript) and npm run build (astro build). Include Astro files. CI runs all non-mutating checks and the build.
+- Use npm run dev (development server), npm run preview (local production preview), npm run lint (ESLint), npm run format (Prettier write), npm run format:check (Prettier check), npm run check (astro check with strict TypeScript), npm run test:content (schema, publication and isolated rendering tests) and npm run build (astro build). Include Astro files. CI runs all non-mutating checks and the build.
 - In setup-ci-cd configure weekly Dependabot updates for npm and github-actions at /. Pin external actions to reviewed commit SHAs. Default permissions to none and grant only job-specific access. Never expose deployment privileges to pull requests.
 
 ## Site rules

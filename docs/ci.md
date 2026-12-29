@@ -2,7 +2,7 @@
 
 The required job is **Portfolio CI** in the Validation workflow. Pull requests and pushes to main run on Ubuntu. Repeated runs for one PR or push ref supersede obsolete checks. Manual dry runs use their own event group. Jobs have read-only repository access. Checkout discards credentials and Node setup reads .nvmrc without dependency caching.
 
-Run npm ci, npm run lint, npm run format:check, npm run check and npm run build in order. A successful zero-page build is expected until the homepage is implemented.
+Run npm ci, npm run lint, npm run format:check, npm run check, npm run test:content and npm run build in order. A successful zero-page build is expected until the homepage is implemented.
 
 ## Dependencies
 
