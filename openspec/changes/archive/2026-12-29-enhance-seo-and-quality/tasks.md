@@ -24,3 +24,9 @@
 - [x] 4.2 Verify the fixture-free production artifact and digest. Inspect for private data, credentials, drafts, stale files and unapproved assets without exposing findings in logs.
 - [x] 4.3 Document activation prerequisites, separate authorization, artifact promotion, smoke checks, rollback and first-release recovery. Review the procedure without activating Pages.
 - [x] 4.4 Record results, missing evidence and residual risk decisions. Run strict change and repository validation. Present evidence for owner review with publication disabled.
+
+## 5. Approved artwork and implementation closure
+
+- [x] 5.1 Integrate the four approved PNGs and validate hashes, crop margins, icon declarations, absolute image URLs and alternative text.
+- [x] 5.2 Repeat gates and independent artifact verification for [0389e69](evidence.md), retain all 21 fresh reports and confirm [Portfolio CI](https://github.com/jcjimenezmont/jcjimenezmont.github.io/actions/runs/52603156646).
+- [x] 5.3 Record unresolved release prerequisites, manual checks and unchanged issue #6 controls. Publication remains withheld.

@@ -1,6 +1,6 @@
 ## Context
 
-Follow the [architecture](../../architecture.md), [publication contract](../../specs/publication/spec.md), [delivery safeguards](../../specs/delivery/spec.md) and [CI guidance](../../../docs/ci.md). The current static site has five pages and no public articles or Contact route. Quality checks must track changes in the public route set without exposing drafts.
+Follow the [architecture](../../../architecture.md), [publication contract](../../../specs/publication/spec.md), [delivery safeguards](../../../specs/delivery/spec.md) and [CI guidance](../../../../docs/ci.md). The current static site has five pages and no public articles or Contact route. Quality checks must track changes in the public route set without exposing drafts.
 
 ## Goals / Non-Goals
 

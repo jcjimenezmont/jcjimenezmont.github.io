@@ -21,7 +21,11 @@ Registry review found Astro 7.5.4 still uses svgo ^4.1.0. Current svgo 4.1.0 req
 
 - **Build** — The production dependency graph includes the affected parsers via Astro. Malformed input could exhaust CPU or stack space. Selector reserialization can also change CSS scope in affected consumers. No SVG input was found. Restrict CI to reviewed inputs, read-only contents and no deployment secrets. Treat MDX as executable code. A contributor can change a build, so review changes before trusting an artifact.
 - **Deployed artifact** — Static HTML, XML, CSS, local fonts and inline UI scripts contain no server runtime or parser package. Feed generation escapes text and does not parse untrusted feeds. The npm production count describes the build dependency tree. Verify the artifact again at activation.
-- **Future intake** — Untrusted SVG, third-party visual assets or different transforms could open a path into the affected parsers. Keep SVG blocked, review external assets and prohibit untrusted MDX. PNG proposals are outside public output.
+- **Future intake** — Untrusted SVG, third-party visual assets or different transforms could open a path into the affected parsers. Keep SVG blocked, review external assets and prohibit untrusted MDX. The four approved PNGs match reviewed hashes. No SVG was added.
 - **Proposed disposition for all six** — Keep publication blocked pending the owner's explicit remediation or bounded acceptance decision. Monitor Astro, MDX and SVGO releases, revisit at the earliest cutoff above, and escalate if no compatible fix exists. Validate any fix with clean install, tree, both audits, rendering and all regression gates.
 
 Dev-only additions are exact pins. Playwright Core 1.66.1 (Apache-2.0) pins the browser revision, axe-core 4.14.1 (MPL-2.0) runs in the test page, Lighthouse 13.9.1 (Apache-2.0) measures performance, and yaml 2.9.1 (ISC, already transitive) reads frontmatter independently of generated routes. None ship to browsers. Reviewed lock changes and install scripts. Only the existing optional macOS fsevents 2.3.3 hook was flagged. No blanket approvals.
+
+## Final candidate check
+
+At 20:06:24 UTC on 2026-12-29 both audits were repeated for 0389e69db9637902d208d40497b8134f2dcb9c2b. Each report was byte-identical to its retained JSON above (SHA-256 fc1748d507243d0fd1737bc7ff6a953f1a9ffbeeb0e3ba3d8641a28aaf72f83f). The lockfile and dependency paths are unchanged. Issue #6 remains open with the original cutoff and controls. Release approval is outstanding.
