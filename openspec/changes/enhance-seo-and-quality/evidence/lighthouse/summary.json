@@ -1,0 +1,434 @@
+{
+  "revision": "7044875cf187f65479416d1a1e3f990911bb7b16",
+  "lock": "a519ce412b91cd69c5f7bc6aae81ab1cd37dcf235700e04f43a47c0d98b90ed3",
+  "node": "v24.24.0",
+  "npm": "11.21.3",
+  "os": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:56 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6041",
+  "arch": "arm64",
+  "cpu": "Apple M4 Pro",
+  "cores": 12,
+  "memory": 25769803776,
+  "zone": "Europe/Madrid",
+  "browserDigest": "b949d8cf69169b2c6e8f7081eec75c3cd01d48b1f700c9c3fcd424e0890f0cda",
+  "flags": [
+    "--remote-debugging-port=9388",
+    "--disable-extensions",
+    "--lang=en-US"
+  ],
+  "settings": {
+    "port": 9388,
+    "onlyCategories": [
+      "performance"
+    ],
+    "output": "json",
+    "logLevel": "error",
+    "formFactor": "mobile",
+    "locale": "en-US",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 3,
+      "disabled": false
+    },
+    "throttlingMethod": "simulate",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "cpuSlowdownMultiplier": 4
+    }
+  },
+  "sites": {
+    "production": {
+      "hash": "f257b8452d98f7e4289ccf8560820528029ee83e2e2772388f5bf70833c352f3",
+      "manifest": [
+        {
+          "path": "/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "gzip": 20
+        },
+        {
+          "path": "/_astro/Layout.vfFFojDo.css",
+          "sha256": "23a90cb306de4bd8500f62fe09d501b5ee632f29aee42c0372db66c9e6aaa5a9",
+          "bytes": 15874,
+          "gzip": 4539
+        },
+        {
+          "path": "/about/index.html",
+          "sha256": "97745fb4eb655b7441b765eb6ec749d5661aed9b0ea1bfc298f1206d01b5f3f2",
+          "bytes": 5462,
+          "gzip": 2170
+        },
+        {
+          "path": "/blog/index.html",
+          "sha256": "627387aeb5260927644fd0086991af411c29d51896c978fcac4dcd25925b1fe3",
+          "bytes": 3461,
+          "gzip": 1461
+        },
+        {
+          "path": "/fonts/geist-LICENSE.txt",
+          "sha256": "f12f59163d92084b0473315ae4566cde0c1233d940ae464f5225a69c347cc691",
+          "bytes": 4387,
+          "gzip": 1970
+        },
+        {
+          "path": "/fonts/geist-latin-wght-normal.woff2",
+          "sha256": "3e202996e48d06daec2a1e70414902897107df770d6330c4c599190fa3fa9831",
+          "bytes": 29836,
+          "gzip": 29864
+        },
+        {
+          "path": "/fonts/jetbrains-mono-LICENSE.txt",
+          "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+          "bytes": 4399,
+          "gzip": 1970
+        },
+        {
+          "path": "/fonts/jetbrains-mono-latin-wght-normal.woff2",
+          "sha256": "71994b58182d2fc513ba3b7b540a23e4c9b27f75012c14c330229ee7ad0f228a",
+          "bytes": 39540,
+          "gzip": 39573
+        },
+        {
+          "path": "/index.html",
+          "sha256": "87092856aaf2c71dda9802b42846017bc1f38c3e3e546bd17e862dc8c65698f8",
+          "bytes": 9825,
+          "gzip": 2987
+        },
+        {
+          "path": "/projects/clearwallet/index.html",
+          "sha256": "f2419a8249aec0337796804b41ddc6592ad63004dd746bddc8da4175fe320ac4",
+          "bytes": 6734,
+          "gzip": 2585
+        },
+        {
+          "path": "/projects/index.html",
+          "sha256": "21703ae1703191463b3683d03dc3e8f08ada1acc40037d9a92b068d3a869f6e2",
+          "bytes": 3883,
+          "gzip": 1652
+        },
+        {
+          "path": "/robots.txt",
+          "sha256": "ec39b54199e15e1f5b482592d0b657addcef5e46080003abfb145b451d4c0930",
+          "bytes": 76,
+          "gzip": 92
+        },
+        {
+          "path": "/rss.xml",
+          "sha256": "c9cad161ac8f9d5d14c9e7c59bcb425f5b35aa06e8d4f88c7a11fe818b99f8df",
+          "bytes": 328,
+          "gzip": 237
+        },
+        {
+          "path": "/sitemap.xml",
+          "sha256": "3c9f2fbf022f3b0a93aa8dc8465b552bd306fba3f9ea717a71c28fd7926f76e9",
+          "bytes": 418,
+          "gzip": 181
+        }
+      ],
+      "pages": {
+        "/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3918000000001,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3918000000001,
+              "speed-index": 900.3918000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4402,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4402,
+              "speed-index": 900.4402
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4273000000001,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4273000000001,
+              "speed-index": 900.4273000000001
+            }
+          ],
+          "median": 100
+        },
+        "/about/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3306,
+              "cumulative-layout-shift": 0.0005509228615428675,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3306,
+              "speed-index": 900.3306
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4099000000001,
+              "cumulative-layout-shift": 0.0005509228615428675,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4099000000001,
+              "speed-index": 900.4099000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.2756999999999,
+              "cumulative-layout-shift": 0.0005509228615428675,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.2756999999999,
+              "speed-index": 900.2756999999999
+            }
+          ],
+          "median": 100
+        },
+        "/projects/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3179,
+              "cumulative-layout-shift": 0.001333570000493861,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3179,
+              "speed-index": 900.3179
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.6239,
+              "cumulative-layout-shift": 0.001333570000493861,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.6239,
+              "speed-index": 900.6239
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.288,
+              "cumulative-layout-shift": 0.001333570000493861,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.288,
+              "speed-index": 900.288
+            }
+          ],
+          "median": 100
+        },
+        "/projects/clearwallet/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3894,
+              "cumulative-layout-shift": 0.01638377114170841,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3894,
+              "speed-index": 900.3894
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3439000000001,
+              "cumulative-layout-shift": 0.01638377114170841,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3439000000001,
+              "speed-index": 900.3439000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.2922000000001,
+              "cumulative-layout-shift": 0.01638377114170841,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.2922000000001,
+              "speed-index": 900.2922000000001
+            }
+          ],
+          "median": 100
+        },
+        "/blog/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.2919999999999,
+              "cumulative-layout-shift": 0.001717994124261584,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.2919999999999,
+              "speed-index": 900.2919999999999
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3308999999999,
+              "cumulative-layout-shift": 0.001717994124261584,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3308999999999,
+              "speed-index": 900.3308999999999
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4152999999999,
+              "cumulative-layout-shift": 0.001717994124261584,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4152999999999,
+              "speed-index": 900.4152999999999
+            }
+          ],
+          "median": 100
+        }
+      }
+    },
+    "fixture": {
+      "hash": "3d432ac508774827e98c2236cbba38507b412227c72d38e00bf15b46cf35b317",
+      "manifest": [
+        {
+          "path": "/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "gzip": 20
+        },
+        {
+          "path": "/_astro/Layout.M6c4wtSN.css",
+          "sha256": "0f6bcae71605e6f03f9cc74bb086d635c2797722d212b820c34591237f2c74bc",
+          "bytes": 13921,
+          "gzip": 4175
+        },
+        {
+          "path": "/about/index.html",
+          "sha256": "81b873e3d4c46f4c4b11db85593ecf8d057610159c12844113af8e54c9fdd1dd",
+          "bytes": 5502,
+          "gzip": 2181
+        },
+        {
+          "path": "/blog/index.html",
+          "sha256": "858cf159b7951d824d2655d61a8126710d7bc827ed12e41769d9774cc027cb18",
+          "bytes": 3939,
+          "gzip": 1648
+        },
+        {
+          "path": "/blog/reading-test/index.html",
+          "sha256": "9dc8f4e02e62fa960bf891462e2af8cc5f819005b670b0707ea5ee0dcedb127d",
+          "bytes": 6196,
+          "gzip": 2449
+        },
+        {
+          "path": "/contact/index.html",
+          "sha256": "e9241f2f6ed05d5228421ed87e3746446e822cc4764424494ab3cb3f3241856d",
+          "bytes": 3425,
+          "gzip": 1474
+        },
+        {
+          "path": "/fonts/geist-LICENSE.txt",
+          "sha256": "f12f59163d92084b0473315ae4566cde0c1233d940ae464f5225a69c347cc691",
+          "bytes": 4387,
+          "gzip": 1970
+        },
+        {
+          "path": "/fonts/geist-latin-wght-normal.woff2",
+          "sha256": "3e202996e48d06daec2a1e70414902897107df770d6330c4c599190fa3fa9831",
+          "bytes": 29836,
+          "gzip": 29864
+        },
+        {
+          "path": "/fonts/jetbrains-mono-LICENSE.txt",
+          "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+          "bytes": 4399,
+          "gzip": 1970
+        },
+        {
+          "path": "/fonts/jetbrains-mono-latin-wght-normal.woff2",
+          "sha256": "71994b58182d2fc513ba3b7b540a23e4c9b27f75012c14c330229ee7ad0f228a",
+          "bytes": 39540,
+          "gzip": 39573
+        },
+        {
+          "path": "/index.html",
+          "sha256": "5955aff72c0035606d89ea1abdab5f3b1336304590fb4184e8d60f0304c2c8ad",
+          "bytes": 9748,
+          "gzip": 2970
+        },
+        {
+          "path": "/projects/index.html",
+          "sha256": "a6a3363ffcd9af133440ad2bb0445bdb235345852d785f6281fa3f9b07f2c6e0",
+          "bytes": 3348,
+          "gzip": 1452
+        },
+        {
+          "path": "/robots.txt",
+          "sha256": "ec39b54199e15e1f5b482592d0b657addcef5e46080003abfb145b451d4c0930",
+          "bytes": 76,
+          "gzip": 92
+        },
+        {
+          "path": "/rss.xml",
+          "sha256": "842051e7d959f4038e38d13a190ea9897345903a3695f4550130f5805a70ac8f",
+          "bytes": 679,
+          "gzip": 383
+        },
+        {
+          "path": "/sitemap.xml",
+          "sha256": "55fa1b74e92d6beaf5d647e2153dd4bdad4df439bc9a3011c028eda72ffb4fae",
+          "bytes": 477,
+          "gzip": 188
+        }
+      ],
+      "pages": {
+        "/blog/reading-test/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.3698999999999,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.3698999999999,
+              "speed-index": 750.3698999999999
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.4119000000001,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.4119000000001,
+              "speed-index": 750.4119000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.3533,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.3533,
+              "speed-index": 750.3533
+            }
+          ],
+          "median": 100
+        },
+        "/contact/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.3602000000001,
+              "cumulative-layout-shift": 0.000858414691241212,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.3602000000001,
+              "speed-index": 750.3602000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.3077000000001,
+              "cumulative-layout-shift": 0.000858414691241212,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.3077000000001,
+              "speed-index": 750.3077000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.3014000000001,
+              "cumulative-layout-shift": 0.000858414691241212,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.3014000000001,
+              "speed-index": 750.3014000000001
+            }
+          ],
+          "median": 100
+        }
+      }
+    }
+  }
+}

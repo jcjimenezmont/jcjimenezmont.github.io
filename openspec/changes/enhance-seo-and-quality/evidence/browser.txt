@@ -1,0 +1,58 @@
+chromium 161.0.8219.4
+home dark
+about dark
+projects dark
+clearwallet dark
+blog dark
+[ 'Code example', 956, 288, 0, true ]
+[ 'Data table', 804, 288, 0, true ]
+article dark
+contact dark
+home light
+about light
+projects light
+clearwallet light
+blog light
+[ 'Code example', 956, 288, 0, true ]
+[ 'Data table', 804, 288, 0, true ]
+article light
+contact light
+webkit 27.2
+home dark
+about dark
+projects dark
+clearwallet dark
+blog dark
+[ 'Code example', 956, 288, 0, true ]
+[ 'Data table', 804, 288, 0, true ]
+article dark
+contact dark
+home light
+about light
+projects light
+clearwallet light
+blog light
+[ 'Code example', 956, 288, 0, true ]
+[ 'Data table', 804, 288, 0, true ]
+article light
+contact light
+firefox 162.0.1
+home dark
+about dark
+projects dark
+clearwallet dark
+blog dark
+[ 'Code example', 956, 288, 0, true ]
+[ 'Data table', 804, 288, 0, true ]
+article dark
+contact dark
+home light
+about light
+projects light
+clearwallet light
+blog light
+[ 'Code example', 956, 288, 0, true ]
+[ 'Data table', 804, 288, 0, true ]
+article light
+contact light
+PASS

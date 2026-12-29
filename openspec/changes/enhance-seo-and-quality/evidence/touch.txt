@@ -1,0 +1,10 @@
+chromium 161.0.8219.4
+320 [ 'Code example', 668, 668, 0 ]
+320 [ 'Code example', 0, 668, 0 ]
+320 [ 'Data table', 516, 516, 0 ]
+320 [ 'Data table', 0, 516, 0 ]
+390 [ 'Code example', 605, 605, 0 ]
+390 [ 'Code example', 0, 605, 0 ]
+390 [ 'Data table', 453, 453, 0 ]
+390 [ 'Data table', 0, 453, 0 ]
+PASS
