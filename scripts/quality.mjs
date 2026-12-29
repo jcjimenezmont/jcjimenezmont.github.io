@@ -4,10 +4,32 @@ import { URL } from "node:url";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { chromium } from "playwright-core";
-import { serve } from "./site.mjs";
+import { serve, digest } from "./site.mjs";
 import { identity } from "../src/data/home.ts";
 
 const host = "https://jcjimenezmont.github.io";
+const artwork = {
+  "/favicon-16.png": [
+    16,
+    16,
+    "aa620f3630a05245aef663d6bbc5bf87e288e4877fd165b7c918b45a2f438972",
+  ],
+  "/favicon-32.png": [
+    32,
+    32,
+    "8a78ad9ab8497e384a2656b2410ea2999dae92d3e4232eb497fc50b7017171ee",
+  ],
+  "/favicon-64.png": [
+    64,
+    64,
+    "316dd3f48d9ab7633359cea785116a8c24d58c5926f512e522987eaf06d3628f",
+  ],
+  "/social.png": [
+    1200,
+    630,
+    "e8855d97a6a4cfbfbccae47c4427466314eef9a971d475f9f5b76033bcee3b4a",
+  ],
+};
 function sameRoutes(actual, expected) {
   assert.deepEqual(
     [...actual].sort(),
@@ -41,6 +63,13 @@ function readPage() {
     "twitter:title",
     "twitter:description",
     "twitter:card",
+    "twitter:image",
+    "twitter:image:alt",
+    "og:image",
+    "og:image:alt",
+    "og:image:width",
+    "og:image:height",
+    "og:image:type",
     "og:title",
     "og:url",
     "og:description",
@@ -57,6 +86,11 @@ function readPage() {
   }
   return {
     meta,
+    icons: [...document.querySelectorAll('link[rel="icon"]')].map((e) => [
+      e.type,
+      e.sizes.value,
+      e.getAttribute("href"),
+    ]),
     title: one("title", null),
     canonical: one("link[rel=canonical]", "href"),
     rss: one('link[rel=alternate][type="application/rss+xml"]', "href"),
@@ -110,13 +144,15 @@ try {
     );
     for (const path of paths) {
       if (
+        !Object.hasOwn(artwork, path) &&
         !path.endsWith(".html") &&
         !/^\/(?:\.gitkeep|robots\.txt|(?:sitemap|rss)\.xml|fonts\/(?:geist|jetbrains-mono)(?:-LICENSE\.txt|-latin-wght-normal\.woff2)|_astro\/[\w.-]+\.(?:css|js))$/.test(
           path,
         )
       )
         throw Error("Unexpected output file");
-      if (prod && !path.endsWith(".woff2")) inspect(files[path].toString());
+      if (prod && !Object.hasOwn(artwork, path) && !path.endsWith(".woff2"))
+        inspect(files[path].toString());
     }
     assert.equal(
       files["/robots.txt"].toString(),
@@ -135,6 +171,14 @@ try {
       }
     }
     const page = await browser.newPage({ reducedMotion: "reduce" });
+    for (const [file, [width, height, sha]] of Object.entries(artwork)) {
+      const response = await page.request.get(origin + file);
+      assert.equal(response.headers()["content-type"], "image/png");
+      const png = await response.body();
+      assert.equal(digest(png), sha);
+      assert.equal(png.readUInt32BE(16), width);
+      assert.equal(png.readUInt32BE(20), height);
+    }
     const failures = [];
     await page.route("**/*", (route) => {
       if (new URL(route.request().url()).origin === origin)
@@ -176,6 +220,7 @@ try {
       const {
         title,
         meta,
+        icons,
         canonical,
         rss,
         dates,
@@ -199,11 +244,32 @@ try {
         );
       assert.equal(canonical, host + path);
       assert.equal(rss, "/rss.xml");
+      assert.deepEqual(
+        icons,
+        [16, 32, 64].map((n) => [
+          "image/png",
+          n + "x" + n,
+          "/favicon-" + n + ".png",
+        ]),
+      );
+      const alt =
+        identity.name +
+        ". " +
+        identity.role +
+        ". " +
+        identity.headline.join(" ");
       assert.deepEqual(meta, {
         description: meta.description,
         "twitter:title": title,
         "twitter:description": meta.description,
-        "twitter:card": "summary",
+        "twitter:card": "summary_large_image",
+        "twitter:image": host + "/social.png",
+        "twitter:image:alt": alt,
+        "og:image": host + "/social.png",
+        "og:image:alt": alt,
+        "og:image:width": "1200",
+        "og:image:height": "630",
+        "og:image:type": "image/png",
         "og:title": title,
         "og:description": meta.description,
         "og:url": canonical,

@@ -61,6 +61,7 @@ export function artifact(root) {
   return { files, manifest, hash };
 }
 const mime = {
+  ".png": "image/png",
   ".css": "text/css",
   ".html": "text/html",
   ".woff2": "font/woff2",
