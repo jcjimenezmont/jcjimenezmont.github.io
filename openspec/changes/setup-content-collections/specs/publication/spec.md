@@ -11,6 +11,10 @@ The portfolio SHALL validate Markdown and trusted MDX projects and articles agai
 - **WHEN** a draft or public entry has a blank title or summary, unknown field, malformed tags, missing or impossible article date, invalid project URL or invalid draft type
 - **THEN** validation fails with the source path and field name
 
+#### Scenario: Article updates
+- **WHEN** an article supplies an updatedAt date
+- **THEN** it must be a real date on or after publishedAt and does not change ordering
+
 ### Requirement: Stable public identity
 The portfolio SHALL preserve an explicit lowercase ASCII kebab-case slug as the public identifier and reject collisions within each collection.
 
@@ -28,6 +32,10 @@ Shared typed selectors SHALL apply the same publication rule to lists and lookup
 #### Scenario: Mixed visibility and empty input
 - **WHEN** entries include true, omitted and false draft flags
 - **THEN** only explicit false is public regardless of date, hidden lookups match missing lookups and empty or fully hidden collections return empty lists
+
+#### Scenario: Featured selection
+- **WHEN** published and draft entries have featured true and other entries omit the flag
+- **THEN** only explicitly featured public entries appear, in publication order
 
 #### Scenario: Ordering is reproducible
 - **WHEN** inputs are shuffled, including equal article dates

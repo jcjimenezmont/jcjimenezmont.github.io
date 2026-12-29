@@ -8,15 +8,17 @@ One runtime schema per collection supplies the inferred types. Keep metadata, vi
 
 ## Decisions
 
-### Proposed metadata contract
+### Metadata contract
 
 | Field | Applies to | Validation |
 | --- | --- | --- |
 | title, summary | Both | Required strings, trimmed and nonempty |
 | slug | Both | Required single segment matching `^[a-z0-9]+(-[a-z0-9]+)*$`. Reject invalid values unchanged |
 | draft | Both | Optional strict boolean defaulting to true. Reject strings and null |
+| featured | Both | Strict boolean defaulting to false. Only published entries may be featured |
 | tags | Both | Optional array defaulting to empty. Trim each nonempty string and reject duplicates after trimming |
 | publishedAt | Blog | Required quoted YYYY-MM-DD string representing a real calendar date. No timestamps or timezone conversion |
+| updatedAt | Blog | Optional calendar date in the same format, on or after publishedAt |
 | repositoryUrl, demoUrl | Projects | Independently optional absolute HTTPS URLs with a host and no embedded credentials |
 
 Reject unknown editorial fields to catch typos. Validate drafts as strictly as published entries. Project links must also be manually confirmed public. No component references, presentation variants or layout fields in metadata.
@@ -25,7 +27,7 @@ Reject unknown editorial fields to catch typos. Validate drafts as strictly as p
 
 Preserve distinct source keys through ingestion, including same-stem .md and .mdx files. Check all source slugs before any keyed operation can overwrite an entry. Report both paths for a duplicate within one collection. The same slug is safe across collections because future route prefixes differ. Expose slug as the public ID. Changing a published slug requires explicit URL migration review. A file move or title edit alone must preserve it.
 
-Keep typed list and lookup functions in `src/lib/`. Filter validated records by strict false before lookup, ordering or limiting. Hidden and absent lookups return the same missing result. Return fresh arrays. Compare canonical dates descending, then ASCII slugs ascending. Projects use ASCII slugs ascending. Never use filesystem order, locale, modification time or the build clock. A future date with draft false is immediately public, so keep unreleased work marked draft. Scheduling would require a separate release policy.
+Derive featured entries from published lists. Keep typed list and lookup functions in `src/lib/`. Filter validated records by strict false before lookup, ordering or limiting. Hidden and absent lookups return the same missing result. Return fresh arrays. Compare canonical dates descending, then ASCII slugs ascending. Projects use ASCII slugs ascending. Never use filesystem order, locale, modification time or the build clock. A future date with draft false is immediately public, so keep unreleased work marked draft. Scheduling would require a separate release policy.
 
 ### Trust and verification
 
