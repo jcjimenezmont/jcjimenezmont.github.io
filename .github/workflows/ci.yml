@@ -28,6 +28,7 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: npm ci
+      - run: git diff --exit-code -- package-lock.json
       - run: npm run lint
       - run: npm run format:check
       - run: npm run check
