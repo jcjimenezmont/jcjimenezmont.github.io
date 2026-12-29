@@ -1,0 +1,11 @@
+---
+import { labels } from "../data/interface";
+interface Props {
+  name: string;
+}
+---
+
+<footer class="flex flex-wrap justify-between gap-4 py-8 text-muted text-sm">
+  <span>{Astro.props.name}</span>
+  <a href="#top">{labels.top} ↑</a>
+</footer>

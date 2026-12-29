@@ -1,0 +1,38 @@
+---
+import Navigation from "./Navigation.astro";
+import { labels, type Shell as Props } from "../data/interface";
+const { brand, links } = Astro.props;
+---
+
+<header>
+  <a class="brand" href={brand.href}>
+    <span aria-hidden="true"></span>
+    {brand.label}
+  </a>
+  <Navigation {links} />
+  <label hidden class="theme">
+    <span class="sr-only">{labels.theme}</span>
+    <select id="theme">
+      {Object.entries(labels.themes).map(([value, label]) => (
+        <option {value}>{label}</option>
+      ))}
+    </select>
+  </label>
+</header>
+<script>
+  const picker = document.querySelector<HTMLSelectElement>("#theme")!;
+  const root = document.documentElement;
+  picker.value = root.dataset.theme ?? "system";
+  picker.addEventListener("change", () => {
+    const choice = picker.value;
+    if (choice === "system") delete root.dataset.theme;
+    else root.dataset.theme = choice;
+    try {
+      if (choice === "system") localStorage.removeItem("theme");
+      else localStorage.setItem("theme", choice);
+    } catch {
+      /* Keep this document's choice. */
+    }
+  });
+  picker.closest("label")!.hidden = false;
+</script>
