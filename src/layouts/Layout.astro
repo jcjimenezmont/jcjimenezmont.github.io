@@ -4,10 +4,20 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Container from "../components/Container.astro";
 import { labels, type Shell } from "../data/interface";
-interface Props extends Shell {
+import { identity } from "../data/home";
+import { navigation } from "../data/site";
+interface Props extends Partial<Shell> {
   title: string;
 }
-const { title, brand, links } = Astro.props;
+const {
+  title,
+  brand = identity.brand,
+  links = navigation.map(({ href, label }) => ({
+    href,
+    label,
+    current: Astro.url.pathname === href,
+  })),
+} = Astro.props;
 ---
 
 <!doctype html>

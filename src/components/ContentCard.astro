@@ -3,12 +3,20 @@ import Tag from "./Tag.astro";
 import Link from "./Link.astro";
 interface Props {
   title: string;
+  heading?: "h2" | "h3";
   href?: string;
   publishedAt?: string;
   description: string;
   tags?: string[];
 }
-const { title, href, publishedAt, description, tags = [] } = Astro.props;
+const {
+  heading: Heading = "h3",
+  title,
+  href,
+  publishedAt,
+  description,
+  tags = [],
+} = Astro.props;
 ---
 
 <article class="card">
@@ -17,7 +25,7 @@ const { title, href, publishedAt, description, tags = [] } = Astro.props;
       {publishedAt}
     </time>
   )}
-  <h3>
+  <Heading>
     {href ? (
       <Link {href} class="inline-block min-h-11 min-w-11 py-2">
         {title} <span aria-hidden="true">↗</span>
@@ -25,8 +33,8 @@ const { title, href, publishedAt, description, tags = [] } = Astro.props;
     ) : (
       title
     )}
-  </h3>
-  <p class="text-muted">{description}</p>
+  </Heading>
+  <p class="text-muted max-w-[68ch] leading-relaxed">{description}</p>
   {tags.length > 0 && (
     <div class="flex flex-wrap gap-2">
       {tags.map((tag) => (

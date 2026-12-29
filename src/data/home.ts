@@ -1,5 +1,5 @@
 export const identity = {
-  brand: { label: "JC.", href: "#top" },
+  brand: { label: "JC.", href: "/", accessibleLabel: "JC. — Home" },
   name: "José Carlos Jiménez",
   role: "Site Reliability Engineer",
   headline: ["Engineering", "reliability."],

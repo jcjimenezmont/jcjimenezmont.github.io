@@ -1,0 +1,21 @@
+---
+import Section from "../layouts/Section.astro";
+import Link from "../components/Link.astro";
+import { channels } from "../data/contact";
+import { pages } from "../data/site";
+export function getStaticPaths() {
+  return channels.length ? [{ params: { contact: "contact" } }] : [];
+}
+---
+
+<Section title={pages.contact.label}>
+  <ul class="pb-16">
+    {channels.map(({ label, href }) => (
+      <li>
+        <Link {href} class="inline-flex items-center min-h-11">
+          {label}
+        </Link>
+      </li>
+    ))}
+  </ul>
+</Section>

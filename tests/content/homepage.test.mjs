@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   cpSync,
+  existsSync,
+  readdirSync,
+  renameSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -12,7 +15,7 @@ import { join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { identity, focusAreas, sections } from "../../src/data/home.ts";
 
-test("homepage previews and navigation follow the public selectors across rebuilds", (t) => {
+test("portfolio previews, navigation and generated routes follow publication changes", (t) => {
   const root = mkdtempSync(resolve(".homepage-test-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const file = (path) => join(root, path);
@@ -24,7 +27,7 @@ test("homepage previews and navigation follow the public selectors across rebuil
     "src/layouts",
     "src/components",
     "src/data",
-    "src/pages/index.astro",
+    "src/pages",
     "public/fonts",
     "tsconfig.json",
   ]) {
@@ -33,6 +36,9 @@ test("homepage previews and navigation follow the public selectors across rebuil
   for (const collection of ["blog", "projects"])
     mkdirSync(file("src/content/" + collection), { recursive: true });
 
+  const contact = file("src/data/contact.ts");
+  const noChannels = "export const channels = [];";
+  writeFileSync(contact, noChannels);
   function entry(collection, slug, fields = {}) {
     const data = {
       title: collection + " specimen " + slug,
@@ -72,13 +78,39 @@ test("homepage previews and navigation follow the public selectors across rebuil
       assert(text.includes(copy), copy);
     assert.equal(html.match(/<h1\b/g)?.length, 1);
     assert(html.includes('href="' + identity.profile.href + '"'));
-    for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)) {
-      if (href === identity.profile.href || href === "https://example.org/")
-        continue;
-      assert(
-        href.startsWith("#") && html.includes('id="' + href.slice(1) + '"'),
-        href,
+    const files = readdirSync(file("dist"), { recursive: true }).filter(
+      (path) => path.endsWith(".html"),
+    );
+    for (const path of files) {
+      const page = readFileSync(file("dist/" + path), "utf8");
+      assert.doesNotMatch(page, /implicit-marker|Implicit draft summary/);
+      const route = "/" + path.slice(0, -"index.html".length);
+      assert.equal(page.match(/<h1\b/g)?.length, 1, path);
+      const current = [...page.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)];
+      assert.equal(
+        current.length,
+        ["/about/", "/blog/", "/projects/", "/contact/"].includes(route)
+          ? 1
+          : 0,
+        path,
       );
+      if (current.length)
+        assert(current[0][0].includes('href="' + route + '"'));
+      assert.equal(
+        page.includes('href="/contact/"'),
+        files.includes("contact/index.html"),
+      );
+      for (const [, href] of page.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)) {
+        if (href.startsWith("#"))
+          assert(page.includes('id="' + href.slice(1) + '"'), href);
+        else if (href.startsWith("/"))
+          assert(files.includes(href.slice(1) + "index.html"), href);
+        else
+          assert(
+            [identity.profile.href, "https://example.org/"].includes(href),
+            href,
+          );
+      }
     }
     for (const [section, titles] of [
       [sections.projects, projects],
@@ -95,13 +127,33 @@ test("homepage previews and navigation follow the public selectors across rebuil
       ...html.matchAll(/<article\b[^>]*>[\s\S]*?<h3[^>]*>([\s\S]*?)<\/h3>/g),
     ].map(([, s]) => s.replace(/<[^>]+>|↗/g, "").trim());
     assert.deepEqual(titles, [...projects, ...articles]);
+    for (const [, href, collection, slug] of html.matchAll(
+      /<h3>\s*<a [^>]*href="([^"]+)"[^>]*>\s*(projects|blog) specimen (\w+)/g,
+    )) {
+      assert.equal(href, `/${collection}/${slug}/`);
+    }
     assert.doesNotMatch(html, /excluded-marker/);
     return html;
   }
+  const output = (route) => file(`dist/${route}/index.html`);
+  const read = (route) => readFileSync(output(route), "utf8");
   build();
+  assert.match(read("projects"), /No projects have been published yet/);
+  assert.match(read("blog"), /No articles have been published yet/);
+  assert(!existsSync(output("contact")));
+  for (const name of ["projects", "blog"]) {
+    entry(name, "implicit-marker", {
+      draft: undefined,
+      summary: "Implicit draft summary",
+    });
+  }
   entry("projects", "excluded-marker", { draft: true });
   entry("blog", "excluded-marker", { draft: true });
   build();
+  for (const name of ["projects", "blog"]) {
+    assert(!existsSync(output(name + "/excluded-marker")));
+    assert(!read(name).includes("excluded-marker"));
+  }
   entry("projects", "excluded-marker", { featured: false });
   build();
   entry("blog", "a");
@@ -122,12 +174,51 @@ test("homepage previews and navigation follow the public selectors across rebuil
     ["blog specimen d", "blog specimen a", "blog specimen b"],
   );
   assert.equal(html.match(/<time\b[^>]*datetime=/g)?.length, 3);
-  assert.match(html, /<h3>\s*projects specimen a\s*<\/h3>/);
-  assert.match(html, /<h3>\s*<a [^>]*href="https:\/\/example\.org\/"/);
+  assert.match(html, /href="\/projects\/a\/"/);
+  assert.match(html, /href="\/blog\/d\/"/);
+  assert.match(read("projects/b"), /href="https:\/\/example\.org\/"/);
+  assert(read("projects").includes('href="/projects/excluded-marker/"'));
+  assert(
+    read("blog").indexOf('href="/blog/d/"') <
+      read("blog").indexOf('href="/blog/a/"'),
+  );
   for (const slug of ["a", "b", "c", "d"]) {
     entry("projects", slug, { draft: true });
     entry("blog", slug, { draft: true });
   }
+  rmSync(file("src/content/projects/excluded-marker.md"));
   const clean = build();
+  for (const name of ["blog", "projects"]) {
+    assert.deepEqual(readdirSync(file("dist/" + name)), ["index.html"]);
+    assert(!read(name).includes("specimen"));
+  }
   assert.doesNotMatch(clean, /specimen|Neutral copy|example\.org/);
+  writeFileSync(
+    contact,
+    'export const channels=[{label:"Test destination",href:"https://example.org/"}];',
+  );
+  cpSync("tests/content/reading.md.fixture", file("src/content/blog/test.md"));
+  writeFileSync(
+    file("src/content/projects/format.mdx"),
+    "---\ntitle: Format test\nslug: format\nsummary: Test\ndraft: false\n---\n\n<strong>MDX rendering</strong>",
+  );
+  build([], ["Technical reading specimen"]);
+  assert.match(read("contact"), /Test destination/);
+  assert.match(read("projects/format"), /<strong>MDX rendering<\/strong>/);
+  assert.match(read("blog/reading-test"), /<table/);
+  assert.match(read("blog/reading-test"), /href="\/blog\/"/);
+  assert.match(read(""), /href="\/blog\/reading-test\/"/);
+  assert.match(read("blog/reading-test"), /datetime="2026-01-02"/);
+  renameSync(
+    file("src/content/blog/test.md"),
+    file("src/content/blog/renamed.md"),
+  );
+  writeFileSync(contact, noChannels);
+  build([], ["Technical reading specimen"]);
+  assert(existsSync(output("blog/reading-test")));
+  assert(!existsSync(output("contact")));
+  rmSync(file("src/content/blog/renamed.md"));
+  build();
+  assert(!existsSync(output("blog/reading-test")));
+  assert.doesNotMatch(read("blog"), /Technical reading specimen/);
 });

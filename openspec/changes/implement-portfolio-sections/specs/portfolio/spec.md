@@ -4,8 +4,8 @@
 The portfolio SHALL keep approved professional and contact data separate from presentation and expose only owner-approved public information.
 
 #### Scenario: Biography uses confirmed copy
-- **WHEN** a reader opens /about/ before additional biography has been supplied
-- **THEN** the page uses only approved identity and focus copy, with no invented employment, accomplishments or metrics
+- **WHEN** a reader opens /about/ with the approved biography available
+- **THEN** the page uses the supplied biography, Engineering Philosophy and existing focus areas, with no invented employment, accomplishments or metrics
 
 #### Scenario: Contact approval changes
 - **WHEN** public contact destinations are approved
@@ -17,6 +17,10 @@ The portfolio SHALL keep approved professional and contact data separate from pr
 
 ### Requirement: Published routes and listings
 The portfolio SHALL generate static listings and detail routes from the existing public selectors in their established order.
+
+#### Scenario: First featured project
+- **WHEN** the owner-approved ClearWallet Markdown is built
+- **THEN** the homepage and project index link to /projects/clearwallet/ through the selectors and the detail has the approved narrative and tags without external product links, financial data or application imagery
 
 #### Scenario: Both collections have public and hidden entries
 - **WHEN** a clean build includes featured, unfeatured, explicitly draft and implicitly draft entries

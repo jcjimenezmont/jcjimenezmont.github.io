@@ -1,6 +1,6 @@
 ## Context
 
-Follow the [architecture](../../architecture.md), [landing](../../specs/landing/spec.md), [presentation](../../specs/presentation/spec.md) and [publication](../../specs/publication/spec.md) contracts. The homepage is the only implemented route. Both source collections are empty.
+Follow the [architecture](../../architecture.md), [landing](../../specs/landing/spec.md), [presentation](../../specs/presentation/spec.md) and [publication](../../specs/publication/spec.md) contracts. The approved initial release of these sections includes ClearWallet and no articles or contact channels.
 
 ## Goals / Non-Goals
 
@@ -28,6 +28,6 @@ Keep the 1120px shell and approximately 68ch prose measure. Preserve the existin
 
 ## Risks / Trade-offs
 
-- A public profile is not automatically a contact channel. Require owner confirmation for its use on Contact and never infer an email address, employer or availability.
+- A public profile is not automatically a contact channel. Require an additional owner-approved destination for Contact and never infer an email address, employer or availability.
 - Separate section navigation from conditional homepage fragments in the tests. Validate all links with a clean output crawl, including direct loads and back links.
 - Use only isolated neutral fixtures. No SVG additions or untrusted SVG processing. Review external assets before inclusion. Keep CI read-only with timeouts and no unnecessary secrets. Monitor compatible upstream releases. Reassess the six inherited and direct entries in [issue #6](https://github.com/jcjimenezmont/jcjimenezmont.github.io/issues/6) by 2027-01-04 or before SVG intake or production publication, whichever comes first.

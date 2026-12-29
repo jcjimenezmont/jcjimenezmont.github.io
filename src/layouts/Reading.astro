@@ -1,0 +1,113 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import Layout from "./Layout.astro";
+import Link from "../components/Link.astro";
+import Tag from "../components/Tag.astro";
+import { identity } from "../data/home";
+import { copy, pages } from "../data/site";
+interface Props {
+  entry: CollectionEntry<"projects" | "blog">;
+}
+const { entry } = Astro.props;
+const { title, summary, tags } = entry.data;
+const parent = pages[entry.collection];
+const { Content } = await render(entry);
+---
+
+<Layout title={`${title} — ${identity.name}`}>
+  <article>
+    <div class="py-12 md:py-20">
+      <p class="eyebrow mb-5">
+        {entry.collection === "blog" ? copy.article : copy.project}
+      </p>
+      <h1>{title}</h1>
+      <p class="text-xl text-muted max-w-[60ch] leading-relaxed mt-6">
+        {summary}
+      </p>
+    </div>
+    <div class="editorial">
+      <div class="flex flex-col items-start gap-5">
+        {entry.collection === "blog" ? (
+          <div class="font-mono text-sm text-muted">
+            <p>
+              {copy.published}{" "}
+              <time datetime={entry.data.publishedAt}>
+                {entry.data.publishedAt}
+              </time>
+            </p>
+            {entry.data.updatedAt && (
+              <p>
+                {copy.updated}{" "}
+                <time datetime={entry.data.updatedAt}>
+                  {entry.data.updatedAt}
+                </time>
+              </p>
+            )}
+          </div>
+        ) : (
+          <>
+            {entry.data.repositoryUrl && (
+              <Link
+                class="inline-flex min-h-11 items-center"
+                href={entry.data.repositoryUrl}
+              >
+                {copy.repository}
+              </Link>
+            )}
+            {entry.data.demoUrl && (
+              <Link
+                class="inline-flex min-h-11 items-center"
+                href={entry.data.demoUrl}
+              >
+                {copy.demo}
+              </Link>
+            )}
+          </>
+        )}
+        {tags.length > 0 && (
+          <div class="flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <Tag>{tag}</Tag>
+            ))}
+          </div>
+        )}
+      </div>
+      <div>
+        <div
+          class="prose reading"
+          data-code={copy.code}
+          data-table={copy.table}
+        >
+          <Content />
+        </div>
+        <Link
+          class="inline-flex min-h-11 items-center mt-10"
+          href={parent.href}
+        >
+          ← {parent.label}
+        </Link>
+      </div>
+    </div>
+  </article>
+</Layout>
+<script>
+  const body = document.querySelector<HTMLElement>(".reading")!;
+  for (const block of body.querySelectorAll("pre,table")) {
+    const region = document.createElement("div");
+    region.className = "scroll-region";
+    region.setAttribute("role", "region");
+    region.setAttribute(
+      "aria-label",
+      block.matches("pre") ? body.dataset.code! : body.dataset.table!,
+    );
+    // Highlighted code already has a tab stop. Only the scroll container needs one.
+    block.removeAttribute("tabindex");
+    block.before(region);
+    region.append(block);
+    const update = () => {
+      region.tabIndex = region.scrollWidth > region.clientWidth ? 0 : -1;
+    };
+    new ResizeObserver(update).observe(region);
+    update();
+  }
+</script>

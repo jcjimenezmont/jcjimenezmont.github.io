@@ -1,4 +1,9 @@
-export type Destination = { label: string; href: string; current?: boolean };
+export type Destination = {
+  label: string;
+  href: string;
+  current?: boolean;
+  accessibleLabel?: string;
+};
 export interface Shell {
   brand: Destination;
   links: Destination[];

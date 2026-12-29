@@ -4,7 +4,7 @@ Readers should be able to move from the homepage to a biography, a complete list
 
 ## What Changes
 
-Proposal for owner review. No implementation or publication is authorized by this document.
+Approved for implementation. Production deployment remains disabled.
 
 | Route | Proposed reader experience |
 | --- | --- |
@@ -17,16 +17,12 @@ Proposal for owner review. No implementation or publication is authorized by thi
 
 Reuse the existing header, footer, theme controls and accessible navigation. The JC. wordmark links home. Keep page-level navigation distinct from conditional homepage anchors. Link eligible previews to generated detail pages and retain the three-entry limits. Use a shared reading layout for long-form bodies.
 
-### Owner input requested
+### Owner-approved inputs
 
-| Area | Material needed |
-| --- | --- |
-| About | Confirm reuse of the homepage introduction and focus descriptions, or supply a short approved biography. Include employment or outcomes only if explicitly cleared for public use. |
-| Contact | Confirm whether the [existing GitHub profile](https://github.com/jcjimenezmont) should be the sole public destination here. Supply exact labels and URLs for any additional channels, plus any preferred contact wording. A profile link makes no promise of direct messaging. |
-| Projects | When ready, supply each public title, stable slug, summary, narrative, optional tags and verified public links. Identify featured entries and explicitly approve publication. |
-| Engineering Blog | When ready, supply each title, stable slug, summary, article body, publication date, optional update date and tags. Explicitly approve publication. |
-
-Projects and articles are optional at launch. No sample work will fill the listings. Until a contact destination is approved, omit the Contact route and its navigation link. Never commit private contact details or confidential source material, even in drafts.
+- About uses the supplied biography, Engineering Philosophy and existing focus areas.
+- ClearWallet is the first featured project. Render the approved Markdown narrative and five tags with no repository, demo, application imagery or private financial information.
+- Engineering Blog remains empty pending a separately approved article. Only isolated fixtures exercise article pages.
+- The GitHub profile remains a homepage destination. Omit Contact and its navigation link until an additional public channel is approved. Exercise both Contact states in isolation.
 
 ## Capabilities
 
