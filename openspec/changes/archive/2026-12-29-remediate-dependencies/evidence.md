@@ -16,7 +16,7 @@ Baseline a7cde0a, Node 24.24.0, npm 11.21.3. Counts represent affected package e
 - @astrojs/check → @astrojs/language-server → volar-service-yaml → yaml-language-server previously included lodash 4.17.21 and yaml 2.7.1. The potential template injection, prototype pollution and nested YAML stack exhaustion affected tooling handling workspace inputs. Language server 2.16.16 uses volar-service-yaml 0.0.71 and yaml-language-server 1.23.0 with yaml 2.8.3 and no affected lodash. All six checker-chain entries cleared.
 - Trial 0.9.12 without override resolved 2.17.5 and crashed converting the fixture to TSX (convertToTsx unavailable). Keep 0.9.10 with 2.16.16 within its declared range. Retry removal on the next compatible checker update using the AGENTS.md criteria. No peer bypasses. Other direct tool versions stayed fixed. All nonbundled lockfile packages have registry URLs and integrity hashes.
 
-## Remaining risk requiring maintainer review
+## Temporary residual risk accepted on 2026-12-29
 
 Both final reports flag the same five entries. Astro 7.5.3 (moderate) inherits SVGO 4.1.0 (moderate), which imports css-what 7.0.0 (moderate) directly and via css-select 6.0.0 (high). css-select also imports domutils 3.2.2 (high).
 
@@ -24,7 +24,9 @@ Both final reports flag the same five entries. Astro 7.5.3 (moderate) inherits S
 - domutils can consume excessive CPU or stack on adversarial document trees. The feed-specific advisory also appears in the dependency report, with no feed processing in this project.
 - Astro loads SVGO lazily for SVG optimization. The current repository has no production SVG inputs or runtime processing service. Exposure is primarily an availability or content-integrity risk when processing crafted assets during a build. Omit-dev includes Astro as a build dependency. The static output does not ship the Node toolchain.
 - SVGO 4.1.0 is the latest checked release and requires css-what ^7 and css-select ^6. css-select 6 requires domutils ^3.2.2. The advisory fixes require css-what >=8.1.0 and domutils >4.0.2. Avoid incompatible overrides and the audit suggestion to downgrade Astro to 5.15.9, which reintroduces the critical issue.
-- Proposed disposition for all five entries is time-limited acceptance pending owner review. Keep untrusted SVG inputs out of builds, review asset changes and retain CI timeouts. The repository maintainer should reassess by 2027-01-04 or before SVG intake or publication, whichever comes first. Adopt a compatible patched SVGO chain and rerun both audits and rendering tests. No exception has been approved.
+- The repository maintainer explicitly accepted these five entries only under the current static architecture. [Issue #6](https://github.com/jcjimenezmont/jcjimenezmont.github.io/issues/6) tracks reassessment by **2027-01-04 or before SVG intake or production publication, whichever comes first**.
+- Never process untrusted SVG. Review externally sourced visual assets before build inclusion. Maintain least-privilege CI, timeouts and no unnecessary secrets. Production deployment remains disabled.
+- The maintainer will monitor compatible upstream releases, reassess exposure, rerun both audits and verify rendering with a compatible patched chain. Obtain renewed review for any remaining exception.
 
 ## Local verification
 
@@ -61,3 +63,7 @@ The following registry advisory references and inherited paths were extracted fr
 - yaml-language-server (high) — lodash, yaml (before-full)
 
 - astro (moderate) — svgo (after-full, after-prod)
+
+## Closure verification — 2026-12-29
+
+On 36afc1b, [Ubuntu Portfolio CI](https://github.com/jcjimenezmont/jcjimenezmont.github.io/actions/runs/52542619359) passed on a fresh runner using .nvmrc, disabled package caching, no persisted checkout credentials and no install secrets. npm ci passed and git diff --exit-code confirmed an unchanged package-lock.json. Lint, formatting, Astro check and static build passed on Ubuntu and locally without fixtures. Local Astro reported zero diagnostics and built zero pages as expected. Strict validation of remediate-dependencies passed.
