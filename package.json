@@ -15,10 +15,10 @@
     "build": "astro build"
   },
   "dependencies": {
-    "astro": "^6.4.8"
+    "astro": "7.5.3"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.4",
+    "@astrojs/check": "0.9.10",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "eslint": "^10.17.0",
@@ -30,6 +30,6 @@
     "typescript-eslint": "^8.77.0"
   },
   "overrides": {
-    "@astrojs/language-server": "2.16.0"
+    "@astrojs/language-server": "2.16.16"
   }
 }

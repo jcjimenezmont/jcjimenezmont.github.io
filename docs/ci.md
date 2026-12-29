@@ -8,7 +8,7 @@ Run npm ci, npm run lint, npm run format:check, npm run check and npm run build 
 
 Dependabot checks npm and GitHub Actions weekly at the repository root. Review action changes against upstream release tags, full commit IDs and action manifests before merging. Check permission and runtime changes.
 
-The language server used by @astrojs/check brings in volar-service-emmet 0.0.66. Its GitHub dependency @emmetio/css-parser resolves to commit 370c480ac103bd17c7bcfb34bf5d577dc40d3660. npm 11.21.3 fetched the commit from codeload.github.com over HTTPS on a cold install with SSH disabled. Preserve the lockfile pin. Investigate resolution changes on clean runners without adding credentials.
+The checker uses volar-service-emmet 0.0.71 and registry-hosted @emmetio/css-parser 0.4.1. The previous Git dependency is gone. Keep testing clean installs without developer credentials.
 
 ## Recommended main protection
 
