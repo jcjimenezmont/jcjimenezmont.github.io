@@ -14,7 +14,12 @@ const parent = pages[entry.collection];
 const { Content } = await render(entry);
 ---
 
-<Layout title={`${title} — ${identity.name}`}>
+<Layout
+  title={`${title} — ${parent.label} — ${identity.name}`}
+  description={`${parent.label} · ${title} — ${summary}`}
+  published={entry.collection === "blog" ? entry.data.publishedAt : undefined}
+  updated={entry.collection === "blog" ? entry.data.updatedAt : undefined}
+>
   <article>
     <div class="py-12 md:py-20">
       <p class="eyebrow mb-5">
