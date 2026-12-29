@@ -13,3 +13,5 @@
 - [x] 2.5 Wire tests into local and read-only CI checks. Record clean gates, strict OpenSpec results and fixture-free output before task completion.
 
 See [implementation and test evidence](evidence.md).
+
+- [x] 2.6 Verify both public lookup methods against explicit and implicit drafts and confirm the inherited attribution and acceptance in issue #6.

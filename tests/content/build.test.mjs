@@ -85,6 +85,15 @@ ${body}
       source("beta", fields + "\nfeatured: true", mdx),
     );
     write(
+      collection + "/draft.mdx",
+      source(
+        "draft",
+        (collection === "blog" ? date + "\n" : "") +
+          "draft: true\nfeatured: true",
+        "PRIVATE_MARKER",
+      ),
+    );
+    write(
       collection + "/hidden.md",
       source(
         "hidden",
@@ -98,9 +107,14 @@ ${body}
     `---
 import { render } from "astro:content";
 import { articles, projects } from "../lib/content";
-for(const group of [articles,projects]){
- if((await group.bySlug("hidden")) || (await group.bySlug("alpha"))?.data.slug!=="alpha" ||
- (await group.featured()).map(e=>e.data.slug).join()!=="beta") throw Error("Unexpected selection");
+for (const [name, group] of Object.entries({ articles, projects })) {
+  for (const slug of ["draft", "hidden", "missing"]) {
+    if (await group.bySlug(slug) !== undefined) throw Error(name + " exposed " + slug);
+  }
+  for (const slug of ["alpha", "beta"]) {
+    if ((await group.bySlug(slug))?.data.slug !== slug) throw Error(name + " lost " + slug);
+  }
+  if ((await group.featured()).map(e => e.data.slug).join() !== "beta") throw Error(name + " featured selection");
 }
 const entries=[...await articles.published(),...await projects.published()];
 const rendered=await Promise.all(entries.map(entry=>render(entry)));

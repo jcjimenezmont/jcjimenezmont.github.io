@@ -1,6 +1,6 @@
 ## Context
 
-Follow the [portfolio architecture](../../architecture.md). Configure local collections in `src/content.config.ts` for `src/content/blog/` and `src/content/projects/`. Both accept .md and .mdx. Keep test sources outside both roots except in isolated test builds.
+Follow the [portfolio architecture](../../../architecture.md). Configure local collections in `src/content.config.ts` for `src/content/blog/` and `src/content/projects/`. Both accept .md and .mdx. Keep test sources outside both roots except in isolated test builds.
 
 ## Goals / Non-Goals
 
