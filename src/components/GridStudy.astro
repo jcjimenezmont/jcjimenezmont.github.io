@@ -1,0 +1,81 @@
+<div aria-hidden="true" class="study">
+  {[0, 1, 2].map((level) => (
+    <div class="plane" style={`--level:${level}`}>
+      {Array.from({ length: 7 }, (_, i) => (
+        <i style={`--line:${(i + 1) * 12.5}%`} />
+      ))}
+    </div>
+  ))}
+</div>
+<style>
+  .study {
+    position: relative;
+    isolation: isolate;
+    width: min(94%, 28rem);
+    margin-inline: auto;
+    aspect-ratio: 1.16;
+    color: var(--color-accent);
+  }
+  .study::before,
+  .study::after {
+    content: "";
+    position: absolute;
+    inset: 19% 6%;
+    border-inline: 1px dashed var(--color-muted);
+  }
+  .study::after {
+    inset: 0 50% 0 auto;
+    border-right: 0;
+  }
+  .plane {
+    position: absolute;
+    width: 62%;
+    aspect-ratio: 1;
+    left: 19%;
+    top: calc(-11% + var(--level) * 25%);
+    transform: scaleY(0.5) rotate(45deg);
+    background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+    border: 2px solid;
+    z-index: calc(3 - var(--level));
+  }
+  i::before,
+  i::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 var(--line);
+    border-left: 1px solid var(--color-rule);
+  }
+  i::after {
+    inset: var(--line) 0 auto;
+    border-top: 1px solid var(--color-rule);
+  }
+  .plane:first-child::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    clip-path: polygon(
+      0 25%,
+      25% 25%,
+      25% 37.5%,
+      50% 37.5%,
+      50% 50%,
+      75% 50%,
+      75% 62.5%,
+      100% 62.5%,
+      100% 75%,
+      62.5% 75%,
+      62.5% 62.5%,
+      37.5% 62.5%,
+      37.5% 50%,
+      12.5% 50%,
+      12.5% 37.5%,
+      0 37.5%
+    );
+  }
+  @media (width < 48rem) {
+    .study {
+      width: min(78%, 19rem);
+    }
+  }
+</style>
