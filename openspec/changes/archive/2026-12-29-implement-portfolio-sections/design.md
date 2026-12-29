@@ -1,6 +1,6 @@
 ## Context
 
-Follow the [architecture](../../architecture.md), [landing](../../specs/landing/spec.md), [presentation](../../specs/presentation/spec.md) and [publication](../../specs/publication/spec.md) contracts. The approved initial release of these sections includes ClearWallet and no articles or contact channels.
+Follow the [architecture](../../../architecture.md), [landing](../../../specs/landing/spec.md), [presentation](../../../specs/presentation/spec.md) and [publication](../../../specs/publication/spec.md) contracts. The approved initial release of these sections includes ClearWallet and no articles or contact channels.
 
 ## Goals / Non-Goals
 
@@ -10,7 +10,7 @@ Extend the approved typography, geometry, palettes and responsive shell to stati
 
 ### Editorial data and navigation
 
-Reuse approved identity and focus data from src/data/ without duplicating text in templates. Store owner-reviewed biography, contact destinations, empty-state copy, page titles and navigation labels alongside it. Keep long-form work in src/content/projects/ and src/content/blog/. Follow the [authoring guide](../../../docs/content.md). Review every MDX import and expression before building, including drafts. Prefer Markdown.
+Reuse approved identity and focus data from src/data/ without duplicating text in templates. Store owner-reviewed biography, contact destinations, empty-state copy, page titles and navigation labels alongside it. Keep long-form work in src/content/projects/ and src/content/blog/. Follow the [authoring guide](../../../../docs/content.md). Review every MDX import and expression before building, including drafts. Prefer Markdown.
 
 Derive the shared primary navigation from a single list of generated routes. Use the same order on desktop and mobile, link JC. to / with an accessible home label and mark only an exact current page with aria-current="page". Detail pages link back to their parent index. Keep homepage section anchors local and conditional. Use separate accessible names for primary and local navigation. An empty index is still a valid route. No link may target a missing page, fragment or unapproved contact channel.
 

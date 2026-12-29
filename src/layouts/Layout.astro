@@ -40,9 +40,9 @@ const {
     <a class="skip" href="#main">
       {labels.skip}
     </a>
-    <Container>
+    <Container class="flex min-h-dvh flex-col">
       <Header {brand} {links} />
-      <main id="main" tabindex="-1">
+      <main class="grow" id="main" tabindex="-1">
         <slot />
       </main>
       <Footer name={brand.label} />

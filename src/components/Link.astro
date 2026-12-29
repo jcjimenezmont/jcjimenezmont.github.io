@@ -1,9 +1,13 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-type Props = HTMLAttributes<"a"> & { href: string };
-const { class: className, ...attrs } = Astro.props;
+type Props = HTMLAttributes<"a"> & { href: string; forward?: boolean };
+const { class: className, forward, ...attrs } = Astro.props;
+const destination = new URL(attrs.href, Astro.site);
+const external = destination.origin !== Astro.site?.origin;
+const indicator = external ? "↗" : forward ? "→" : undefined;
 ---
 
 <a {...attrs} class:list={["link", className]}>
   <slot />
+  {indicator && <span aria-hidden="true"> {indicator}</span>}
 </a>

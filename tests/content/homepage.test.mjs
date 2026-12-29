@@ -76,6 +76,11 @@ test("portfolio previews, navigation and generated routes follow publication cha
       ...focusAreas.flatMap((a) => [a.title, a.description]),
     ])
       assert(text.includes(copy), copy);
+    assert.match(html, /View GitHub profile\s*<span aria-hidden="true">\s*↗/);
+    assert.equal(
+      html.match(/→/g)?.length ?? 0,
+      projects.length + articles.length,
+    );
     assert.equal(html.match(/<h1\b/g)?.length, 1);
     assert(html.includes('href="' + identity.profile.href + '"'));
     const files = readdirSync(file("dist"), { recursive: true }).filter(
@@ -125,7 +130,7 @@ test("portfolio previews, navigation and generated routes follow publication cha
     }
     const titles = [
       ...html.matchAll(/<article\b[^>]*>[\s\S]*?<h3[^>]*>([\s\S]*?)<\/h3>/g),
-    ].map(([, s]) => s.replace(/<[^>]+>|↗/g, "").trim());
+    ].map(([, s]) => s.replace(/<[^>]+>|→/g, "").trim());
     assert.deepEqual(titles, [...projects, ...articles]);
     for (const [, href, collection, slug] of html.matchAll(
       /<h3>\s*<a [^>]*href="([^"]+)"[^>]*>\s*(projects|blog) specimen (\w+)/g,

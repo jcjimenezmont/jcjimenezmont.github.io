@@ -15,3 +15,5 @@
 - [x] 2.5 Run clean install, lint, formatting, Astro check, automated content and route tests, static build, local homepage guard and strict OpenSpec validation. Confirm issue #6 controls and disabled deployment. Record evidence before completing tasks and request review.
 
 See [verification evidence and 20 screenshots](evidence.md).
+
+- [x] 2.6 Distinguish shared link indicators, verify short-page footers and check wide content by keyboard and emulated touch.
