@@ -13,3 +13,5 @@
 - [x] 2.4 Run lint, format:check, check and build with the fixture and after removal. Verify no fixture output remains. Run openspec validate create-design-system --strict and record results before archival.
 
 See [verification evidence and captures](evidence.md).
+
+- [x] 2.5 Verify independent code scrolling, mobile targets, WebKit and Firefox behavior and document outstanding accessibility checks.

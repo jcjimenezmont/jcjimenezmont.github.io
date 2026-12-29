@@ -1,6 +1,6 @@
 ## Context
 
-Give engineering writing a consistent accessible reading environment. See the [portfolio architecture](../../architecture.md).
+Give engineering writing a consistent accessible reading environment. See the [portfolio architecture](../../../architecture.md).
 
 ## Goals / Non-Goals
 

@@ -167,6 +167,32 @@
       flex-wrap: wrap;
       padding-block: 1rem;
     }
+    .theme {
+      position: relative;
+    }
+    .theme select {
+      appearance: none;
+      padding-right: 1.5rem;
+    }
+    .theme::after {
+      content: "";
+      position: absolute;
+      right: 0.65rem;
+      top: 45%;
+      width: 0.4rem;
+      height: 0.4rem;
+      border-right: 1px solid;
+      border-bottom: 1px solid;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .theme select,
+    .brand,
+    #menu,
+    nav a {
+      min-width: 44px;
+      min-height: 44px;
+    }
     .brand {
       font-size: 1rem;
     }
