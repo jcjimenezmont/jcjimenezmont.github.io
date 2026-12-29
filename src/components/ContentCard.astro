@@ -3,18 +3,28 @@ import Tag from "./Tag.astro";
 import Link from "./Link.astro";
 interface Props {
   title: string;
-  href: string;
+  href?: string;
+  publishedAt?: string;
   description: string;
   tags?: string[];
 }
-const { title, href, description, tags = [] } = Astro.props;
+const { title, href, publishedAt, description, tags = [] } = Astro.props;
 ---
 
 <article class="card">
+  {publishedAt && (
+    <time class="font-mono text-sm text-muted" datetime={publishedAt}>
+      {publishedAt}
+    </time>
+  )}
   <h3>
-    <Link {href}>
-      {title} <span aria-hidden="true">↗</span>
-    </Link>
+    {href ? (
+      <Link {href} class="inline-block min-h-11 min-w-11 py-2">
+        {title} <span aria-hidden="true">↗</span>
+      </Link>
+    ) : (
+      title
+    )}
   </h3>
   <p class="text-muted">{description}</p>
   {tags.length > 0 && (

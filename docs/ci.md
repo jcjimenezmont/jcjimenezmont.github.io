@@ -2,7 +2,7 @@
 
 The required job is **Portfolio CI** in the Validation workflow. Pull requests and pushes to main run on Ubuntu. Repeated runs for one PR or push ref supersede obsolete checks. Manual dry runs use their own event group. Jobs have read-only repository access. Checkout discards credentials and Node setup reads .nvmrc without dependency caching.
 
-Run npm ci, npm run lint, npm run format:check, npm run check, npm run test:content and npm run build in order. A successful zero-page build is expected until the homepage is implemented.
+Run npm ci, npm run lint, npm run format:check, npm run check, npm run test:content and npm run build in order. Verify the generated homepage locally with `node .github/check-homepage.mjs`.
 
 ## Dependencies
 
@@ -16,6 +16,6 @@ After observing the first successful run, require Portfolio CI from GitHub Actio
 
 ## Pages dry run and future activation
 
-Manual dispatch calls validation at the selected revision. The final check rejects a missing homepage, an empty body or common placeholder text. Expect the current empty build to fail this dry run. Passing this heuristic cannot establish editorial approval. There is no upload, deployment job, environment or publication permission.
+Manual dispatch calls validation at the selected revision. The final check rejects a missing homepage, an empty body or common placeholder text. Passing this heuristic cannot establish editorial approval. There is no upload, deployment job, environment or publication permission.
 
 A separate reviewed activation change must first confirm the homepage is publishable. Restrict releases to validated main pushes or explicitly authorized manual revisions. Add an upload only after validation and homepage checks on that exact SHA. Pass the immutable artifact ID and source SHA to the dependent deployment job in the same run. Reject mismatches and never rebuild or select the latest artifact by branch. Serialize production releases without cancelling an active deployment. Reserve Pages and OIDC write permissions for the isolated protected deployment job. Require explicit environment approval for manual revisions and fail closed if unavailable.
