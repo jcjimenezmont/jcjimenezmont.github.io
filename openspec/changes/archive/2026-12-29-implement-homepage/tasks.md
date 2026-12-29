@@ -12,3 +12,5 @@
 - [x] 2.4 Run clean install, lint, formatting check, Astro check, content tests, build, local homepage guard and strict OpenSpec validation. Confirm no fixtures, SVG, unavailable links or deployment changes. Record evidence before completion and request visual review.
 
 See [review evidence and screenshots](evidence.md).
+
+- [x] 2.5 Apply the approved profile label and unnumbered focus list and repeat validation.

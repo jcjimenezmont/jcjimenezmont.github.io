@@ -62,6 +62,7 @@ test("homepage previews and navigation follow the public selectors across rebuil
       .replace(/\s+/g, " ");
     for (const copy of [
       identity.brand.label,
+      identity.profile.label,
       identity.name,
       identity.role,
       identity.headline.join(" "),

@@ -5,7 +5,7 @@ The homepage SHALL render the exact approved copy from the proposal and a workin
 
 #### Scenario: First visit without scripts
 - **WHEN** a reader opens / with JavaScript disabled
-- **THEN** the header shows JC., the hero shows the full name, role, single headline and introduction, the three focus labels and descriptions appear in reading order, the profile link points to https://github.com/jcjimenezmont and the navigation and skip link work
+- **THEN** the header shows JC., the hero shows the full name, role, single headline and introduction, the three unnumbered focus labels and descriptions appear in reading order, the “View GitHub profile” link points to https://github.com/jcjimenezmont and the navigation and skip link work
 
 ### Requirement: Conditional public previews
 The homepage SHALL use only the shared public selectors and omit every ineligible section, including its heading, wrapper, navigation link and reserved spacing.

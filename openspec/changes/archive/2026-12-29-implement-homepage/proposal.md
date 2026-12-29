@@ -15,6 +15,7 @@ Implementation approved with the following editorial refinements.
 
 | Element | Text |
 | --- | --- |
+| Profile link | View GitHub profile |
 | Header wordmark | JC. |
 | Name | José Carlos Jiménez |
 | Professional title | Site Reliability Engineer |

@@ -1,6 +1,6 @@
 ## Context
 
-Follow the [architecture](../../architecture.md), [presentation contract](../../specs/presentation/spec.md), [publication contract](../../specs/publication/spec.md) and [selector guide](../../../docs/content.md). Both collections are currently empty. The page must read as complete in that state.
+Follow the [architecture](../../../architecture.md), [presentation contract](../../../specs/presentation/spec.md), [publication contract](../../../specs/publication/spec.md) and [selector guide](../../../../docs/content.md). Both collections are currently empty. The page must read as complete in that state.
 
 ## Goals / Non-Goals
 
@@ -16,7 +16,7 @@ On desktop, place an abstract CSS grid composition beside the text, using the ap
 
 ### Page flow
 
-Use three ordered focus labels and descriptions in the supplied order under Engineering focus. Separate them with typography and rules. Avoid decorative cards or unsupported explanatory claims. Follow with Featured projects and Recent engineering articles when available, then the shared footer. When both collections are empty the footer directly follows the focus area.
+Use three unnumbered focus labels and descriptions in the supplied order under Engineering focus. Separate them with typography and rules. Avoid decorative cards or unsupported explanatory claims. Follow with Featured projects and Recent engineering articles when available, then the shared footer. When both collections are empty the footer directly follows the focus area.
 
 ### Selection and links
 

@@ -5,7 +5,10 @@ export const identity = {
   headline: ["Engineering", "reliability."],
   introduction:
     "I build and operate reliable systems, focusing on cloud infrastructure, platform engineering, observability and automation.",
-  profile: { label: "GitHub", href: "https://github.com/jcjimenezmont" },
+  profile: {
+    label: "View GitHub profile",
+    href: "https://github.com/jcjimenezmont",
+  },
 };
 
 export const sections = {
