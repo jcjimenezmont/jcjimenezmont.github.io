@@ -1,0 +1,31 @@
+---
+import Section from "./Section.astro";
+import ContentCard from "../components/ContentCard.astro";
+import { pages, detailPath } from "../data/site";
+import type { CollectionEntry } from "astro:content";
+interface Props {
+  collection: "blog" | "projects";
+  entries: CollectionEntry<"blog" | "projects">[];
+}
+const { collection, entries } = Astro.props;
+const page = pages[collection];
+---
+
+<Section title={page.label}>
+  <div class="pb-12">
+    {entries.length === 0 ? (
+      <p class="text-lg text-muted">{page.empty}</p>
+    ) : (
+      entries.map(({ data }) => (
+        <ContentCard
+          heading="h2"
+          title={data.title}
+          description={data.summary}
+          tags={data.tags}
+          href={detailPath(collection, data.slug)}
+          publishedAt={"publishedAt" in data ? data.publishedAt : undefined}
+        />
+      ))
+    )}
+  </div>
+</Section>

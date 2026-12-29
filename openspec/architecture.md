@@ -13,7 +13,7 @@ Each linked directory contains its proposal, design, acceptance scenarios and un
 3. [create-design-system](changes/archive/2026-12-29-create-design-system/proposal.md) owns shared layouts, theme behavior and accessible primitives.
 4. [setup-content-collections](changes/archive/2026-12-29-setup-content-collections/proposal.md) owns schemas and the shared publication filter.
 5. [implement-homepage](changes/archive/2026-12-29-implement-homepage/proposal.md) combines the shell and public entries on the landing page.
-6. [implement-portfolio-sections](changes/implement-portfolio-sections/proposal.md) adds About, Projects, Engineering Blog, Contact and published detail routes.
+6. [implement-portfolio-sections](changes/archive/2026-12-29-implement-portfolio-sections/proposal.md) adds About, Projects, Engineering Blog, Contact and published detail routes.
 7. [enhance-seo-and-quality](changes/enhance-seo-and-quality/proposal.md) adds metadata, feeds and site-wide release checks. Verify the approved first release at the root.
 
 ## Data flow

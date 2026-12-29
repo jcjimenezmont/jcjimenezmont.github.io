@@ -1,0 +1,32 @@
+---
+title: Technical reading specimen
+slug: reading-test
+summary: Isolated layout fixture for checking typography, navigation and wide content.
+publishedAt: "2026-01-01"
+updatedAt: "2026-01-02"
+draft: false
+tags: [Layout, Test fixture]
+---
+
+## Reading at different widths
+
+This text is a layout test. Resize the viewport to check the reading measure and the space between sections.
+
+> The quotation has a distinct left edge and stays in the normal reading order.
+
+### Keyboard checks
+
+- Follow the [section link](#wide-content).
+- Move through the example with the arrow keys.
+
+## Wide content
+
+```text
+first-column    second-column    third-column    fourth-column    fifth-column    sixth-column    final-column
+```
+
+| First heading | Second heading | Third heading | Fourth heading | Fifth heading | Final heading |
+| --- | --- | --- | --- | --- | --- |
+| First cell | Second cell | Third cell | Fourth cell | Fifth cell | Final cell |
+
+A long inline identifier should wrap without widening the page: `continuous_example_identifier_for_reading_layout_validation_at_small_screen_widths`.

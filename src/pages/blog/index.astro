@@ -1,0 +1,6 @@
+---
+import Listing from "../../layouts/Listing.astro";
+import { articles } from "../../lib/content";
+---
+
+<Listing collection="blog" entries={await articles.published()} />

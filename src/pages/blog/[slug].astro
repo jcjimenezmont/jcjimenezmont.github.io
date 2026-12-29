@@ -1,0 +1,12 @@
+---
+import Reading from "../../layouts/Reading.astro";
+import { articles } from "../../lib/content";
+export async function getStaticPaths() {
+  return (await articles.published()).map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+---
+
+<Reading entry={Astro.props.entry} />

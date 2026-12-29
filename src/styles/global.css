@@ -305,3 +305,66 @@
     padding-block: 1.5rem;
   }
 }
+
+@layer components {
+  .editorial {
+    display: grid;
+    gap: 2rem;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--color-rule);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (width >= 48rem) {
+    .editorial {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+  .reading :is(h2, h3, h4) {
+    line-height: 1.2;
+  }
+  .reading h2 {
+    font-size: clamp(1.55rem, 3vw, 2rem);
+  }
+  .reading * + :is(h2, h3, h4) {
+    margin-top: 2.5rem;
+  }
+  .reading :is(ul, ol) {
+    padding-inline-start: 1.5rem;
+  }
+  .reading ul {
+    list-style: disc;
+  }
+  .reading ol {
+    list-style: decimal;
+  }
+  .reading blockquote {
+    border-inline-start: 3px solid var(--color-accent);
+    padding-inline-start: 1.25rem;
+    color: var(--color-muted);
+  }
+  .reading table {
+    width: 100%;
+    font-size: 1rem;
+    text-align: left;
+  }
+  .reading :is(td, th) {
+    border-bottom: 1px solid var(--color-rule);
+    padding: 0.75rem;
+  }
+  .reading pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .scroll-region {
+    overflow-x: auto;
+  }
+  .scroll-region pre {
+    width: max-content;
+    min-width: 100%;
+    white-space: pre;
+    overflow: visible;
+  }
+  .scroll-region table {
+    min-width: max-content;
+  }
+}

@@ -3,7 +3,9 @@ import Layout from "../layouts/Layout.astro";
 import GridStudy from "../components/GridStudy.astro";
 import ContentCard from "../components/ContentCard.astro";
 import Link from "../components/Link.astro";
-import { focusAreas, identity, sections } from "../data/home";
+import FocusAreas from "../components/FocusAreas.astro";
+import { copy, detailPath } from "../data/site";
+import { identity, sections } from "../data/home";
 import { projects, articles } from "../lib/content";
 
 const limit = 3;
@@ -16,11 +18,7 @@ const links = [
 ].map(({ label, id }) => ({ label, href: "#" + id }));
 ---
 
-<Layout
-  title={`${identity.name} — ${identity.role}`}
-  brand={identity.brand}
-  {links}
->
+<Layout title={`${identity.name} — ${identity.role}`}>
   <section class="hero">
     <div>
       <p class="text-2xl md:text-3xl font-semibold tracking-tight">
@@ -38,22 +36,17 @@ const links = [
         href={identity.profile.href}
         class="mt-4 inline-flex min-h-11 items-center gap-2 font-medium"
       >
-        {identity.profile.label} <span aria-hidden="true">↗</span>
+        {identity.profile.label}
       </Link>
     </div>
     <GridStudy />
   </section>
-  <section id={sections.focus.id}>
-    <h2 class="eyebrow">{sections.focus.label}</h2>
-    <ul class="areas">
-      {focusAreas.map(({ title, description }) => (
-        <li>
-          <h3 class="mb-2">{title}</h3>
-          <p class="text-muted leading-relaxed">{description}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <nav class="local" aria-label={copy.local}>
+    {links.map(({ label, href }) => (
+      <a {href}>{label}</a>
+    ))}
+  </nav>
+  <FocusAreas />
   {featured.length > 0 && (
     <section id={sections.projects.id} class="previews">
       <h2>{sections.projects.label}</h2>
@@ -63,7 +56,7 @@ const links = [
             title={data.title}
             description={data.summary}
             tags={data.tags}
-            href={data.repositoryUrl ?? data.demoUrl}
+            href={detailPath("projects", data.slug)}
           />
         ))}
       </div>
@@ -79,6 +72,7 @@ const links = [
             description={data.summary}
             tags={data.tags}
             publishedAt={data.publishedAt}
+            href={detailPath("blog", data.slug)}
           />
         ))}
       </div>
@@ -86,14 +80,27 @@ const links = [
   )}
 </Layout>
 <style>
+  .local {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    font: 500 var(--text-sm)/1.5 var(--font-mono);
+    color: var(--color-muted);
+    padding-bottom: 0.5rem;
+  }
+  .local a::before {
+    content: "↓";
+    color: var(--color-accent);
+    margin-right: 0.5rem;
+  }
+
   section {
     padding-block: clamp(2.5rem, 5vw, 4rem);
   }
-  section + section {
+  .previews {
     border-top: 1px solid var(--color-rule);
   }
   .hero,
-  .areas,
   .previews {
     display: grid;
     gap: 2rem;
@@ -102,20 +109,11 @@ const links = [
     align-items: center;
     padding-block: clamp(3rem, 6vw, 5.5rem);
   }
-  .areas {
-    margin-top: 2rem;
-  }
-  .areas li {
-    border-top: 1px solid var(--color-rule);
-    padding-top: 1rem;
-  }
   @media (width >= 48rem) {
     .hero {
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     }
-    .areas {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+
     .previews {
       grid-template-columns: 1fr minmax(0, 2fr);
     }

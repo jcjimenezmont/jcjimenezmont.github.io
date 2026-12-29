@@ -1,0 +1,35 @@
+---
+import { focusAreas, sections } from "../data/home";
+---
+
+<section class="focus" id={sections.focus.id}>
+  <h2 class="eyebrow">{sections.focus.label}</h2>
+  <ul class="areas">
+    {focusAreas.map(({ title, description }) => (
+      <li>
+        <h3 class="mb-2">{title}</h3>
+        <p class="text-muted leading-relaxed">{description}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .focus {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--color-rule);
+  }
+  .areas {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+  .areas li {
+    border-top: 1px solid var(--color-rule);
+    padding-top: 1rem;
+  }
+  @media (width>=48rem) {
+    .areas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
