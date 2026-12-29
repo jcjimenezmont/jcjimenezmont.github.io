@@ -86,6 +86,23 @@ test("portfolio previews, navigation and generated routes follow publication cha
     const files = readdirSync(file("dist"), { recursive: true }).filter(
       (path) => path.endsWith(".html"),
     );
+    const sitemap = readFileSync(file("dist/sitemap.xml"), "utf8");
+    const rss = readFileSync(file("dist/rss.xml"), "utf8");
+    const urls = files.map(
+      (f) => "https://jcjimenezmont.github.io/" + f.slice(0, -10),
+    );
+    assert.deepEqual(
+      [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]).sort(),
+      urls.sort(),
+    );
+    assert.deepEqual(
+      [...rss.matchAll(/<guid[^>]*>(.*?)<\/guid>/g)].map((m) => m[1]).sort(),
+      urls.filter((u) => u.includes("/blog/") && !u.endsWith("/blog/")),
+    );
+    assert.doesNotMatch(
+      rss + sitemap,
+      /implicit-marker|Implicit draft summary/,
+    );
     for (const path of files) {
       const page = readFileSync(file("dist/" + path), "utf8");
       assert.doesNotMatch(page, /implicit-marker|Implicit draft summary/);
@@ -172,11 +189,18 @@ test("portfolio previews, navigation and generated routes follow publication cha
       slug,
       slug === "b" ? { repositoryUrl: "https://example.org/" } : {},
     );
-    entry("blog", slug, slug === "d" ? { publishedAt: "2026-02-01" } : {});
+    entry(
+      "blog",
+      slug,
+      slug === "d" ? { publishedAt: "2026-02-01", summary: "A & B < C" } : {},
+    );
   }
   const html = build(
     ["projects specimen a", "projects specimen b", "projects specimen c"],
     ["blog specimen d", "blog specimen a", "blog specimen b"],
+  );
+  assert(
+    readFileSync(file("dist/rss.xml"), "utf8").includes("A &amp; B &lt; C"),
   );
   assert.equal(html.match(/<time\b[^>]*datetime=/g)?.length, 3);
   assert.match(html, /href="\/projects\/a\/"/);

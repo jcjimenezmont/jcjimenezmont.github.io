@@ -37,3 +37,12 @@ export const copy = {
 export function detailPath(collection: "projects" | "blog", slug: string) {
   return pages[collection].href + slug + "/";
 }
+
+export const descriptions: Record<string, string> = {
+  "/about/":
+    "José Carlos Jiménez’s engineering philosophy and approach to site reliability.",
+  "/projects/": "Project case studies by José Carlos Jiménez.",
+  "/blog/":
+    "Engineering articles by José Carlos Jiménez on building and operating reliable systems.",
+  "/contact/": "Public contact channels for José Carlos Jiménez.",
+};
