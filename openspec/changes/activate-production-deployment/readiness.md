@@ -2,6 +2,10 @@
 
 **Hold for owner review.** See [implementation evidence and blockers](implementation.md) and [deferred Tailwind investigation](../../tailwind-source-review.md). Feature and manual acceptance are complete for the reviewed candidate. No final activation revision, protected promotion proof, production risk decision, live smoke pass or release authorization exists. The historical Jekyll site is still live at the portfolio origin, deployment 8908298186 from 29c564f87bc30c083d3137d5e7226fdfd89426de on 28 December. Its HTTP response cannot establish portfolio readiness.
 
+## Failed deployment and packaging remediation
+
+[Incident 52819905745](incident-52819905745.md) supersedes the earlier candidate status. The historical homepage remains in service. No-Go until the packaging fix passes protected main checks and a separately authorized fresh run verifies its own immutable ID, ZIP, TAR and unchanged site manifest. The earlier authorization is spent. Issue #6 and the original 4 January 2027 at 00:00 Madrid limit remain unchanged. Preserve manual evidence only for identical content and fixture bytes.
+
 ## Option A checkpoint · 30 December 2026
 
 The owner chose the existing pinned official Pages action. [Acceptance criteria](specs/delivery/spec.md) require exact preflight ID verification and explicitly retain residual name-resolution risk. [Authorization procedure](implementation.md) requires distinct owner decisions on deployment, issue #6, name resolution and continued serving. All are pending. The initial candidate below remains the content baseline. The locked protected revision b233c000d3762edfcef12e9722f1dd75285df81c passed [Portfolio CI](https://github.com/jcjimenezmont/jcjimenezmont.github.io/actions/runs/52772525333). A new protected revision, CI and fresh run-specific proof are required after this PR. No earlier artifact is authorized.

@@ -50,3 +50,11 @@ One authorized uploader SHALL create exactly one immutable artifact named for th
 #### Scenario: Reconcile promotion
 - **WHEN** the official action reports success
 - **THEN** correlate the successful environment deployment with the exact revision, run and canonical origin, recheck the sole artifact listing and compare every approved public response with the manifest, freezing release and invoking recovery on missing or inconsistent evidence
+
+#### Scenario: Produce and verify a Pages-compatible archive
+- **WHEN** validation packages the approved site
+- **THEN** use the pinned official Pages uploader once after checking the source inventory and rejecting links, preserve .gitkeep, require the ./ root and canonical ./ member names, reject unexpected directories, unsafe types, duplicate paths or unapproved files, and compare the normalized manifest with all 19 approved files
+
+#### Scenario: Bind fresh container bytes
+- **WHEN** the uploader returns its immutable ID
+- **THEN** compare the downloaded ZIP with GitHub's transport digest and its sole artifact.tar with the runner archive, bind both actual digests and the unchanged content digest to a new run-specific proof, and repeat archive validation before authorized promotion
