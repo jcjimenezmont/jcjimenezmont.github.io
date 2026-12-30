@@ -33,9 +33,9 @@ jobs:
       contents: read
       actions: read
     outputs:
-      id: ${{ steps.upload.outputs.artifact-id }}
-      transport: ${{ steps.upload.outputs.artifact-digest }}
-      archive: ${{ steps.pack.outputs.archive }}
+      id: ${{ steps.verify.outputs.id }}
+      transport: ${{ steps.verify.outputs.transport }}
+      archive: ${{ steps.verify.outputs.archive }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,22 +60,19 @@ jobs:
       - run: npm run quality
       - run: python3 -B .github/pages_test.py
       - run: python3 .github/pages.py audits
-      - id: pack
-        run: python3 .github/pages.py pack
+      - run: python3 .github/pages.py check-dist
       - id: upload
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           name: pages-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
-          path: ${{ runner.temp }}/artifact.tar
-          if-no-files-found: error
-          overwrite: false
+          path: dist
+          include-hidden-files: true
           retention-days: 2
-      - name: Verify the uploaded ZIP by ID
+      - id: verify
+        name: Verify the uploaded ZIP by ID
         env:
           GH_TOKEN: ${{ github.token }}
-          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
-          TRANSPORT: ${{ steps.upload.outputs.artifact-digest }}
-          ARCHIVE: ${{ steps.pack.outputs.archive }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
         run: python3 .github/pages.py verify
 
   deploy:
@@ -167,14 +164,35 @@ jobs:
               require(z.namelist() == ["artifact.tar"] and z.infolist()[0].file_size < 500000)
               archive = z.read("artifact.tar")
           require(hashlib.sha256(archive).hexdigest() == e["TAR_SHA"])
-          entries = {}
-          with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tar:
-              for f in tar:
-                  require(f.isfile() and f.name not in entries and f.size <= 204400
-                          and not f.name.startswith("/") and ".." not in f.name.split("/"))
-                  entries[f.name] = hashlib.sha256(tar.extractfile(f).read()).hexdigest()
-          manifest = "".join(f"{entries[k]}  /{k}\n" for k in sorted(entries))
-          require(hashlib.sha256(manifest.encode()).hexdigest() == approval["proof"]["content"])
+          def archive_manifest(data):
+              # Also embedded in the checkout-free protected job. Tests enforce parity.
+              files, directories = {}, set()
+              with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
+                  for entry in tar:
+                      directory = entry.type == tarfile.DIRTYPE
+                      name = entry.name
+                      raw = data[entry.offset:entry.offset + 100].rstrip(b"\0")
+                      expected = (name + ("/" if directory else "")).encode()
+                      if (entry.offset_data != entry.offset + 512 or raw != expected
+                              or not raw.startswith(b"./") or b".." in raw or b"\\" in raw
+                              or entry.linkname or entry.size < 0 or entry.size > 204400):
+                          raise ValueError("Invalid Pages TAR header")
+                      if directory:
+                          if name in directories or entry.size or entry.mode not in (0o755, 0o775):
+                              raise ValueError("Unexpected directory")
+                          directories.add(name)
+                      else:
+                          if (entry.type != tarfile.REGTYPE or name in files
+                                  or entry.mode not in (0o644, 0o664)):
+                              raise ValueError("Unexpected file")
+                          files[name] = hashlib.sha256(tar.extractfile(entry).read()).hexdigest()
+                  if len(data) - tar.offset < 1024 or any(data[tar.offset:]):
+                      raise ValueError("Unexpected TAR trailer")
+              if directories != {name.rsplit("/", 1)[0] for name in files}:
+                  raise ValueError("Missing or unexpected directory")
+              lines = "".join(f"{files[name]}  /{name[2:]}\n" for name in sorted(files))
+              return hashlib.sha256(lines.encode()).hexdigest()
+          require(archive_manifest(archive) == approval["proof"]["content"])
           require(fetch("branches/main")["commit"]["sha"] == rev)
           listing = fetch("actions/runs/"+run+"/artifacts")
           require(listing["total_count"] == 1)

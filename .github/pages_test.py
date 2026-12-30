@@ -1,13 +1,23 @@
 """Offline denial tests. Only synthetic identifiers are used."""
 from copy import deepcopy
 import io
+import inspect
+import tarfile
 from pathlib import Path
 import tempfile
 import unittest
 import zipfile
 
-from pages import (authorize, package, manifest, select, contents, sha, REPO,
+from pages import (authorize, check_dist, archive_manifest, manifest, select, contents, sha, REPO,
                    OWNER, BASELINE, LOCK)
+
+
+def specimen(change=None):
+    """Test data only. Production packaging belongs to the pinned action."""
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.GNU_FORMAT) as tar:
+        tar.add("dist", arcname=".", filter=change)
+    return buf.getvalue()
 
 
 class Gates(unittest.TestCase):
@@ -51,8 +61,11 @@ class Gates(unittest.TestCase):
         self.assertIn("needs.validate.result == 'success' && inputs.promote", workflow)
         self.assertIn("if: success() && steps.preflight.outputs.verified_name != ''", workflow)
         self.assertIn("artifact_name: ${{ steps.preflight.outputs.verified_name }}", workflow)
-        self.assertEqual(workflow.count("uses: actions/upload-artifact@"), 1)
-        self.assertIn("overwrite: false", workflow)
+        self.assertEqual(workflow.count("uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf"), 1)
+        self.assertNotIn("actions/upload-artifact@", workflow)
+        self.assertIn("include-hidden-files: true", workflow)
+        self.assertIn("steps.upload.outputs.artifact_id", workflow)
+        self.assertLess(workflow.index("pages.py check-dist"), workflow.index("id: upload"))
         self.assertEqual(workflow.count("uses:"), 4)
         self.assertIn("type: boolean\n        default: false", workflow)
         self.assertEqual(workflow.count("pages: write"), 1)
@@ -61,9 +74,10 @@ class Gates(unittest.TestCase):
         self.assertNotIn("actions/checkout", workflow.split("  deploy:")[1])
         self.assertIn("cancel-in-progress: false", workflow)
         code = textwrap.dedent(workflow.split("python3 -I - <<'PY'\n")[1].split("\n          PY\n")[0])
+        self.assertIn(inspect.getsource(archive_manifest), code)
         revision = self.env["GITHUB_SHA"]
         name = "pages-11-1-" + revision
-        raw = package(Path("dist"))
+        raw = specimen()
         stream = io.BytesIO()
         with zipfile.ZipFile(stream, "w") as archive:
             archive.writestr("artifact.tar", raw)
@@ -169,32 +183,55 @@ class Gates(unittest.TestCase):
                 with patch.dict(obj, change), self.assertRaises(SystemExit):
                     exec(code, {})
 
+    def test_pages_layout(self):
+        check_dist(Path("dist"))
+        self.assertEqual(contents(specimen()), BASELINE)
+        for missing in (".", "./.gitkeep", "./blog"):
+            with self.subTest(missing=missing), self.assertRaises(ValueError):
+                contents(specimen(lambda f: None if f.name == missing else f))
+        def mutate(entry):
+            if entry.name == "./index.html":
+                setattr(entry, field, value)
+            return entry
+        for field, value in [
+            ("name", "index.html"), ("name", "/index.html"), ("name", "./../index.html"),
+            ("name", "././index.html"), ("name", "./.gitkeep"), ("name", "./.secret"),
+            ("type", tarfile.SYMTYPE), ("type", tarfile.LNKTYPE),
+            ("type", tarfile.FIFOTYPE), ("mode", 0o4777)
+        ]:
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                contents(specimen(mutate))
+        with self.assertRaises(ValueError):
+            contents(specimen()+b"unexpected")
+
     def test_artifact(self):
-        raw = package(Path("dist"))
+        raw = specimen()
         stream = io.BytesIO()
         with zipfile.ZipFile(stream, "w") as archive:
             archive.writestr("artifact.tar", raw)
         data = stream.getvalue()
-        env = dict(self.env, ARTIFACT_ID="123", ARCHIVE=sha(raw), TRANSPORT=sha(data))
+        env = dict(self.env, ARTIFACT_ID="123")
         item = dict(id=123, name="pages-11-1-" + "a"*40, digest="sha256:"+sha(data),
                     expired=False, workflow_run=dict(head_sha="a"*40, id=11))
         listing = dict(total_count=1, artifacts=[item])
-        self.assertEqual(select(env, listing, data)["content"], BASELINE)
+        self.assertEqual(select(env, listing, data, raw)["content"], BASELINE)
+        with self.assertRaisesRegex(ValueError, "Wrong tar"):
+            select(env, listing, data, raw+b"x")
         for key, value in [("id", 1), ("expired", True), ("name", "replacement"),
                            ("digest", "wrong"), ("workflow_run", dict(head_sha="a"*40, id=12)),
                            ("workflow_run", dict(head_sha="other", id=11))]:
             bad = deepcopy(listing)
             bad["artifacts"][0][key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
-                select(env, bad, data)
+                select(env, bad, data, raw)
         for items in [[], [item, item]]:
             with self.assertRaises(ValueError):
-                select(env, dict(artifacts=items, total_count=len(items)), data)
-        for key in ["ARCHIVE", "ARTIFACT_ID", "TRANSPORT", "GITHUB_RUN_ATTEMPT"]:
+                select(env, dict(artifacts=items, total_count=len(items)), data, raw)
+        for key in ["ARTIFACT_ID", "GITHUB_RUN_ATTEMPT"]:
             with self.assertRaises(ValueError):
-                select(dict(env, **{key:"2"}), listing, data)
+                select(dict(env, **{key:"2"}), listing, data, raw)
         with self.assertRaises(ValueError):
-            select(env, listing, data + b"x")
+            select(env, listing, data + b"x", raw)
         with self.assertRaises(ValueError):
             contents(raw.replace(b"DOCTYPE", b"CHANGED").replace(b"doctype", b"changed"))
         with self.assertRaises(ValueError):
@@ -202,7 +239,7 @@ class Gates(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             (Path(root)/"link").symlink_to("missing")
             with self.assertRaisesRegex(ValueError, "Symlink"):
-                package(Path(root))
+                check_dist(Path(root))
 
 
 if __name__ == "__main__":

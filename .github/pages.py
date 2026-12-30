@@ -48,36 +48,59 @@ def manifest(files):
     return BASELINE
 
 
-def package(root):
+def check_dist(root):
     require(not root.is_symlink() and root.is_dir(), "Bad root")
     files = {}
+    directories = set()
     for path in root.rglob("*"):
         require(not path.is_symlink(), "Symlink")
-        if not path.is_dir():
+        if path.is_dir():
+            directories.add(path.relative_to(root))
+        else:
             require(path.is_file() and path.stat().st_nlink == 1, "Linked or special file")
             files[path.relative_to(root).as_posix()] = path.read_bytes()
     manifest(files)
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
-        for name, data in sorted(files.items()):
-            entry = tarfile.TarInfo(name)
-            entry.size = len(data)
-            tar.addfile(entry, io.BytesIO(data))
-    return buf.getvalue()
+    require(directories == {Path(name).parent for name in files} - {Path(".")},
+            "Unexpected directory before upload")
+
+
+def archive_manifest(data):
+    # Also embedded in the checkout-free protected job. Tests enforce parity.
+    files, directories = {}, set()
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
+        for entry in tar:
+            directory = entry.type == tarfile.DIRTYPE
+            name = entry.name
+            raw = data[entry.offset:entry.offset + 100].rstrip(b"\0")
+            expected = (name + ("/" if directory else "")).encode()
+            if (entry.offset_data != entry.offset + 512 or raw != expected
+                    or not raw.startswith(b"./") or b".." in raw or b"\\" in raw
+                    or entry.linkname or entry.size < 0 or entry.size > 204400):
+                raise ValueError("Invalid Pages TAR header")
+            if directory:
+                if name in directories or entry.size or entry.mode not in (0o755, 0o775):
+                    raise ValueError("Unexpected directory")
+                directories.add(name)
+            else:
+                if (entry.type != tarfile.REGTYPE or name in files
+                        or entry.mode not in (0o644, 0o664)):
+                    raise ValueError("Unexpected file")
+                files[name] = hashlib.sha256(tar.extractfile(entry).read()).hexdigest()
+        if len(data) - tar.offset < 1024 or any(data[tar.offset:]):
+            raise ValueError("Unexpected TAR trailer")
+    if directories != {name.rsplit("/", 1)[0] for name in files}:
+        raise ValueError("Missing or unexpected directory")
+    lines = "".join(f"{files[name]}  /{name[2:]}\n" for name in sorted(files))
+    return hashlib.sha256(lines.encode()).hexdigest()
 
 
 def contents(data):
-    files = {}
-    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
-        for entry in tar:
-            name = entry.name
-            require(entry.isfile() and name not in files and not name.startswith("/")
-                    and ".." not in name.split("/") and entry.size <= 204400, "Unsafe entry")
-            files[name] = tar.extractfile(entry).read()
-    return manifest(files)
+    digest = archive_manifest(data)
+    require(digest == BASELINE, "Unreviewed archive")
+    return digest
 
 
-def select(env, listing, transport):
+def select(env, listing, transport, local_tar):
     run, attempt, revision = (env[k] for k in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_SHA"))
     name = f"pages-{run}-{attempt}-{revision}"
     require(attempt == "1" and listing["total_count"] == len(listing["artifacts"]) == 1,
@@ -87,13 +110,12 @@ def select(env, listing, transport):
             and not item["expired"] and item["workflow_run"]["head_sha"] == revision
             and str(item["workflow_run"]["id"]) == run, "Wrong artifact or origin")
     digest = sha(transport)
-    require(item["digest"] == "sha256:" + digest and
-            env["TRANSPORT"].removeprefix("sha256:") == digest, "Wrong ZIP")
+    require(item["digest"] == "sha256:" + digest, "Wrong ZIP")
     with zipfile.ZipFile(io.BytesIO(transport)) as z:
         require(z.namelist() == ["artifact.tar"] and z.infolist()[0].file_size < 500000,
                 "Unexpected payload")
         archive = z.read("artifact.tar")
-    require(sha(archive) == env["ARCHIVE"], "Wrong tar")
+    require(archive == local_tar, "Wrong tar")
     return dict(repository=REPO, revision=revision, workflow=env["GITHUB_WORKFLOW_SHA"],
                 run=run, attempt=attempt, name=name, id=item["id"], transport=digest,
                 archive=sha(archive), content=contents(archive), lock=LOCK)
@@ -117,17 +139,18 @@ if __name__ == "__main__":
             require(result.returncode == 1 and "error" not in report and digest ==
                     "8261e9e56bb7ad39e675a5a7f84bdf23937e71d1f55410d5fb80178a67c41459",
                     "Audit unavailable or different from issue #6")
-    elif mode == "pack":
+    elif mode == "check-dist":
         require(sha(Path("package-lock.json").read_bytes()) == LOCK, "Lock changed")
-        archive = package(Path("dist"))
-        contents(archive)
-        Path(env["RUNNER_TEMP"], "artifact.tar").write_bytes(archive)
-        with open(env["GITHUB_OUTPUT"], "a") as out:
-            print("archive=" + sha(archive), file=out)
+        check_dist(Path("dist"))
     elif mode == "verify":
         listing = json.loads(api(f"actions/runs/{env['GITHUB_RUN_ID']}/artifacts"))
-        record = select(env, listing, api(f"actions/artifacts/{env['ARTIFACT_ID']}/zip"))
+        require(env["ARTIFACT_ID"].isdigit(), "Missing upload ID")
+        local_tar = Path(env["RUNNER_TEMP"], "artifact.tar").read_bytes()
+        record = select(env, listing, api(f"actions/artifacts/{env['ARTIFACT_ID']}/zip"), local_tar)
         require(record["workflow"] == record["revision"], "Workflow SHA mismatch")
+        with open(env["GITHUB_OUTPUT"], "a") as out:
+            for field in ("id", "transport", "archive"):
+                print(f"{field}={record[field]}", file=out)
         with open(env["GITHUB_STEP_SUMMARY"], "a") as summary:
             print("### Verified candidate\n\n    " + json.dumps(record, sort_keys=True), file=summary)
         print(json.dumps(record, sort_keys=True))
