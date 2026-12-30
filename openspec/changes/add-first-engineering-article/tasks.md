@@ -5,5 +5,5 @@
 
 ## 2. Review
 
-- [ ] 2.1 Open the dedicated PR and verify Portfolio CI.
+- [x] 2.1 Open the dedicated PR and verify Portfolio CI.
 - [ ] 2.2 Await owner review before merge or archive.

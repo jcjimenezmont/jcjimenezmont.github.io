@@ -38,3 +38,5 @@ Both npm audits returned six findings (two high and four moderate), identical to
 | home | [desktop light](evidence/home-desktop-light.png) | [desktop dark](evidence/home-desktop-dark.png) | [mobile light](evidence/home-mobile-light.png) | [mobile dark](evidence/home-mobile-dark.png) |
 | blog | [desktop light](evidence/blog-desktop-light.png) | [desktop dark](evidence/blog-desktop-dark.png) | [mobile light](evidence/blog-mobile-light.png) | [mobile dark](evidence/blog-mobile-dark.png) |
 | article | [desktop light](evidence/article-desktop-light.png) | [desktop dark](evidence/article-desktop-dark.png) | [mobile light](evidence/article-mobile-light.png) | [mobile dark](evidence/article-mobile-dark.png) |
+
+[Portfolio CI passed on 3cad02f](https://github.com/jcjimenezmont/jcjimenezmont.github.io/actions/runs/52705870083/job/163116038500) for [PR #12](https://github.com/jcjimenezmont/jcjimenezmont.github.io/pull/12). See the PR checks for subsequent documentation revisions.
