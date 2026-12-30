@@ -1,0 +1,137 @@
+"""Offline denial tests. Only synthetic identifiers are used."""
+from copy import deepcopy
+import io
+from pathlib import Path
+import tempfile
+import unittest
+import zipfile
+
+from pages import (authorize, package, manifest, select, contents, sha, REPO,
+                   OWNER, BASELINE, LOCK)
+
+
+class Gates(unittest.TestCase):
+    def setUp(self):
+        self.env = dict(GITHUB_REPOSITORY=REPO, GITHUB_ACTOR_ID=OWNER,
+                        GITHUB_REPOSITORY_OWNER_ID=OWNER, GITHUB_RUN_ATTEMPT="1",
+                        GITHUB_REF_PROTECTED="true", GITHUB_REF="refs/heads/main",
+                        GITHUB_TRIGGERING_ACTOR="jcjimenezmont", GITHUB_RUN_ID="11",
+                        GITHUB_EVENT_NAME="workflow_dispatch", APPROVED_SHA="a"*40,
+                        GITHUB_SHA="a"*40, GITHUB_WORKFLOW_SHA="a"*40)
+        self.branch = {"protected": True, "commit": {"sha": "a"*40}}
+        self.ci = [dict(head_sha="a"*40, head_branch="main", event="push", conclusion="success")]
+
+    def test_owner(self):
+        authorize(self.env, self.branch, self.ci)
+
+    def test_refusals(self):
+        for key, value in [
+            ("GITHUB_EVENT_NAME", "pull_request"), ("GITHUB_EVENT_NAME", "push"),
+            ("GITHUB_ACTOR_ID", "0"), ("GITHUB_TRIGGERING_ACTOR", "other"),
+            ("GITHUB_REPOSITORY", "other/fork"), ("GITHUB_RUN_ATTEMPT", "2"),
+            ("GITHUB_REF", "refs/tags/main"), ("GITHUB_REF", "refs/heads/topic"),
+            ("GITHUB_REF_PROTECTED", "false"), ("APPROVED_SHA", "stale")
+        ]:
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                authorize(dict(self.env, **{key: value}), self.branch, self.ci)
+        for branch, runs in [(dict(self.branch, protected=False), self.ci),
+                             (dict(self.branch, commit={"sha":"new"}), self.ci),
+                             (self.branch, []), (self.branch, [dict(self.ci[0], conclusion="failure")])]:
+            with self.assertRaises(ValueError):
+                authorize(self.env, branch, runs)
+
+    def test_promotion_preflight(self):
+        # Exercise the exact inline code without a runner, token or network.
+        import json
+        import os
+        import textwrap
+        from unittest.mock import patch
+
+        workflow = Path(".github/workflows/pages.yml").read_text()
+        self.assertIn("if: needs.validate.result == 'success' && false", workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
+        code = textwrap.dedent(workflow.split("python3 -I - <<'PY'\n")[1].split("\n          PY\n")[0])
+        revision = self.env["GITHUB_SHA"]
+        name = "pages-11-1-" + revision
+        digest = sha(b"ZIP")
+        proof = dict(repository=REPO, workflow=revision, revision=revision, run="11",
+                     attempt="1", id=123, name=name, transport=digest, archive="a"*64,
+                     content=BASELINE, lock=LOCK)
+        approval = dict(proof=proof, decision="GO", risk="approved", owner=int(OWNER),
+                        issued=100, deploy_until=200, serve_until=300)
+        api = {
+            "branches/main": self.branch,
+            "actions/workflows/ci.yml/runs?branch=main&event=push&head_sha="+revision:
+                dict(workflow_runs=self.ci),
+            "environments/github-pages": dict(id=32421601621, can_admins_bypass=False,
+                deployment_branch_policy=dict(custom_branch_policies=True, protected_branches=False),
+                protection_rules=[dict(type="required_reviewers", prevent_self_review=False,
+                                       reviewers=[dict(reviewer=dict(id=int(OWNER)))])]),
+            "environments/github-pages/deployment-branch-policies":
+                dict(total_count=1, branch_policies=[dict(type="branch", name="main")]),
+            "actions/runs/11/artifacts": dict(total_count=1, artifacts=[
+                dict(id=123, name=name, expired=False, digest="sha256:"+digest,
+                     workflow_run=dict(head_sha=revision, id=11))]),
+        }
+
+        def request(args, timeout):
+            key = args[2].removeprefix("repos/"+REPO+"/")
+            return b"ZIP" if key == "actions/artifacts/123/zip" else json.dumps(api[key]).encode()
+
+        def run(**changes):
+            env = dict(self.env, ID="123", ZIP_SHA=digest, TAR_SHA=proof["archive"],
+                       APPROVAL=json.dumps(dict(approval, **changes)))
+            with patch.dict(os.environ, env, clear=True), patch("time.time", return_value=150), \
+                    patch("subprocess.check_output", side_effect=request):
+                exec(code, {})
+
+        run()
+        for change in [dict(decision="NO"), dict(risk="unsigned"), dict(deploy_until=150),
+                       dict(issued=151), dict(serve_until=1799017201), dict(deploy_until=99999),
+                       dict(proof=dict(proof, id=234)), dict(proof=dict(proof, archive="other"))]:
+            with self.subTest(change=change), self.assertRaises(SystemExit):
+                run(**change)
+        with patch.dict(os.environ, self.env), patch("subprocess.check_output", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+            exec(code, {})
+        api["environments/github-pages"]["can_admins_bypass"] = True
+        with self.assertRaises(SystemExit):
+            run()
+
+    def test_artifact(self):
+        raw = package(Path("dist"))
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as archive:
+            archive.writestr("artifact.tar", raw)
+        data = stream.getvalue()
+        env = dict(self.env, ARTIFACT_ID="123", ARCHIVE=sha(raw), TRANSPORT=sha(data))
+        item = dict(id=123, name="pages-11-1-" + "a"*40, digest="sha256:"+sha(data),
+                    expired=False, workflow_run=dict(head_sha="a"*40, id=11))
+        listing = dict(total_count=1, artifacts=[item])
+        self.assertEqual(select(env, listing, data)["content"], BASELINE)
+        for key, value in [("id", 1), ("expired", True), ("name", "replacement"),
+                           ("digest", "wrong"), ("workflow_run", dict(head_sha="a"*40, id=12)),
+                           ("workflow_run", dict(head_sha="other", id=11))]:
+            bad = deepcopy(listing)
+            bad["artifacts"][0][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                select(env, bad, data)
+        for items in [[], [item, item]]:
+            with self.assertRaises(ValueError):
+                select(env, dict(artifacts=items, total_count=len(items)), data)
+        for key in ["ARCHIVE", "ARTIFACT_ID", "TRANSPORT", "GITHUB_RUN_ATTEMPT"]:
+            with self.assertRaises(ValueError):
+                select(dict(env, **{key:"2"}), listing, data)
+        with self.assertRaises(ValueError):
+            select(env, listing, data + b"x")
+        with self.assertRaises(ValueError):
+            contents(raw.replace(b"DOCTYPE", b"CHANGED").replace(b"doctype", b"changed"))
+        with self.assertRaises(ValueError):
+            manifest({"index.html": b"changed"})
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root)/"link").symlink_to("missing")
+            with self.assertRaisesRegex(ValueError, "Symlink"):
+                package(Path(root))
+
+
+if __name__ == "__main__":
+    unittest.main()
