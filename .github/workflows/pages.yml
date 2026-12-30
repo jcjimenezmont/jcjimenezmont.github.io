@@ -1,10 +1,28 @@
-name: Artifact verification only
+name: Pages candidate (publication locked)
 on:
   workflow_dispatch:
+    inputs:
+      revision:
+        description: Full protected main commit reviewed for validation
+        required: true
+        type: string
+
 permissions: {}
+concurrency:
+  group: portfolio-production
+  cancel-in-progress: false
+
 jobs:
   validate:
-    if: github.repository == 'jcjimenezmont/jcjimenezmont.github.io' && github.actor_id == '220719687' && github.triggering_actor == 'jcjimenezmont' && github.ref == 'refs/heads/feature/activate-production-deployment' && github.run_attempt == 1
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'jcjimenezmont/jcjimenezmont.github.io' &&
+      github.repository_owner_id == '220719687' &&
+      github.actor_id == '220719687' && github.triggering_actor == 'jcjimenezmont' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.run_attempt == '1' && inputs.revision == github.sha
+    env:
+      APPROVED_SHA: ${{ inputs.revision }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -18,6 +36,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - run: python3 .github/pages.py authorize
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -33,6 +54,8 @@ jobs:
       - run: node .github/check-homepage.mjs
       - run: node_modules/.bin/playwright-core install --with-deps chromium --no-shell
       - run: npm run quality
+      - run: python3 -B .github/pages_test.py
+      - run: python3 .github/pages.py audits
       - id: pack
         run: python3 .github/pages.py pack
       - id: upload
@@ -50,3 +73,117 @@ jobs:
           TRANSPORT: ${{ steps.upload.outputs.artifact-digest }}
           ARCHIVE: ${{ steps.pack.outputs.archive }}
         run: python3 .github/pages.py verify
+
+  # Hard lock. Removing it requires a reviewed change and proof of ID binding.
+  deploy:
+    needs: validate
+    if: needs.validate.result == 'success' && false
+    runs-on: ubuntu-latest
+    environment: github-pages
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Recheck owner authorization, provenance and transport immediately before promotion
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVAL: ${{ vars.PAGES_AUTHORIZATION }}
+          ID: ${{ needs.validate.outputs.id }}
+          ZIP_SHA: ${{ needs.validate.outputs.transport }}
+          TAR_SHA: ${{ needs.validate.outputs.archive }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import hashlib, json, os, subprocess, time
+          e = os.environ
+          def require(condition):
+              if not condition:
+                  raise SystemExit("Release proof missing, expired or changed")
+          def api(path):
+              return subprocess.check_output(["gh","api","repos/"+e["GITHUB_REPOSITORY"]+"/"+path],timeout=30)
+          def fetch(path):
+              return json.loads(api(path))
+          rev, run = e["GITHUB_SHA"], e["GITHUB_RUN_ID"]
+          require(e["GITHUB_RUN_ATTEMPT"] == "1" and e["GITHUB_WORKFLOW_SHA"] == rev)
+          require(e["GITHUB_ACTOR_ID"] == "220719687" and e["GITHUB_TRIGGERING_ACTOR"] == "jcjimenezmont")
+          require(e["GITHUB_REF"] == "refs/heads/main" and e["GITHUB_EVENT_NAME"] == "workflow_dispatch")
+          branch = fetch("branches/main")
+          require(branch["protected"] and branch["commit"]["sha"] == rev)
+          ci = fetch("actions/workflows/ci.yml/runs?branch=main&event=push&head_sha="+rev)["workflow_runs"][0]
+          require(ci["head_sha"] == rev and ci["conclusion"] == "success")
+          policy = fetch("environments/github-pages")
+          require(policy["id"] == 32421601621 and policy["can_admins_bypass"] is False)
+          require(policy["deployment_branch_policy"] == {"custom_branch_policies":True,"protected_branches":False})
+          rules = [r for r in policy["protection_rules"] if r["type"]=="required_reviewers"]
+          require(len(rules)==1 and rules[0]["prevent_self_review"] is False)
+          require([r["reviewer"]["id"] for r in rules[0]["reviewers"]] == [220719687])
+          branches = fetch("environments/github-pages/deployment-branch-policies")
+          require(branches["total_count"]==1 and branches["branch_policies"][0]["type"]=="branch"
+                  and branches["branch_policies"][0]["name"]=="main")
+          approval = json.loads(e["APPROVAL"])
+          name = "pages-"+run+"-1-"+rev
+          digest = e["ZIP_SHA"].removeprefix("sha256:")
+          require(approval["proof"] == dict(repository=e["GITHUB_REPOSITORY"],workflow=rev,revision=rev,
+                  run=run,attempt="1",id=int(e["ID"]),name=name,transport=digest,archive=e["TAR_SHA"],
+                  content="29291de25d677811e0eaa1fabb5895401ced4972d6984f424f4ad96b120bdde9",
+                  lock="a519ce412b91cd69c5f7bc6aae81ab1cd37dcf235700e04f43a47c0d98b90ed3"))
+          require(approval["decision"]=="GO" and approval["risk"]=="approved" and approval["owner"]==220719687)
+          require(hashlib.sha256(api("actions/artifacts/"+e["ID"]+"/zip")).hexdigest()==digest)
+          listing = fetch("actions/runs/"+run+"/artifacts")
+          require(listing["total_count"] == 1)
+          item, = listing["artifacts"]
+          require(item["id"]==int(e["ID"]) and item["name"]==name and not item["expired"])
+          require(item["digest"]=="sha256:"+digest and item["workflow_run"]["head_sha"]==rev
+                  and item["workflow_run"]["id"]==int(run))
+          start,end,serve = (approval[k] for k in ("issued","deploy_until","serve_until"))
+          require(start <= time.time() < end <= min(start+86400,serve) and serve <= 1799017200)
+          PY
+      - name: Promote the verified archive
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: pages-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          timeout: 480000
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Compare served files to the approved manifest
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          while read -r expected path; do
+            if [[ "$path" == /.gitkeep ]]; then continue; fi
+            url="https://jcjimenezmont.github.io${path%index.html}"
+            test "$(curl -fsS --max-time 10 -o response -w '%{http_code}' "$url")" = 200
+            echo "$expected  response" | sha256sum --check
+          done <<'MANIFEST'
+          e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /.gitkeep
+          23a90cb306de4bd8500f62fe09d501b5ee632f29aee42c0372db66c9e6aaa5a9  /_astro/Layout.vfFFojDo.css
+          f0648d31311a4e9156382b07b55ca01bcd9111f9457821b909fa9cb6ca9128ef  /about/index.html
+          bc0bca1a162ff93e4c93eb1ec28bbd72199712aaa19efa6c30bffdb585a73e4e  /blog/beyond-infrastructure/index.html
+          16f863926537c0235b0892bb6b1c94952d7010060bd17f38d086f6b152366c8b  /blog/index.html
+          aa620f3630a05245aef663d6bbc5bf87e288e4877fd165b7c918b45a2f438972  /favicon-16.png
+          8a78ad9ab8497e384a2656b2410ea2999dae92d3e4232eb497fc50b7017171ee  /favicon-32.png
+          316dd3f48d9ab7633359cea785116a8c24d58c5926f512e522987eaf06d3628f  /favicon-64.png
+          f12f59163d92084b0473315ae4566cde0c1233d940ae464f5225a69c347cc691  /fonts/geist-LICENSE.txt
+          3e202996e48d06daec2a1e70414902897107df770d6330c4c599190fa3fa9831  /fonts/geist-latin-wght-normal.woff2
+          b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d  /fonts/jetbrains-mono-LICENSE.txt
+          71994b58182d2fc513ba3b7b540a23e4c9b27f75012c14c330229ee7ad0f228a  /fonts/jetbrains-mono-latin-wght-normal.woff2
+          da9bfd5fd391266cc05edb40dfc3eb99ea1f1623020d7c706b6f729dbdc4159e  /index.html
+          2ce627cf4a209b65a6ba54e00f03fdbe6415c146e6ea2b3fa57d53abe170e3a2  /projects/clearwallet/index.html
+          aa86a7b6b23c33a0475198dbc7485ad205b603a2e13d4b4c8d5cc8331ec5d29c  /projects/index.html
+          ec39b54199e15e1f5b482592d0b657addcef5e46080003abfb145b451d4c0930  /robots.txt
+          4c20a5f7d2932b6bbd706238beda027777a0e9b496a103ac8e4e297b9e988588  /rss.xml
+          ad88fd623b99e5850871ce1274c71544be8a35fa73de633501f290cb09fcd61f  /sitemap.xml
+          e8855d97a6a4cfbfbccae47c4427466314eef9a971d475f9f5b76033bcee3b4a  /social.png
+          MANIFEST
+          for path in /contact/ /blog/reading-test/; do
+            test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "https://jcjimenezmont.github.io$path")" = 404
+          done

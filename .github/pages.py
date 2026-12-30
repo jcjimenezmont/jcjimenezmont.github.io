@@ -106,6 +106,17 @@ if __name__ == "__main__":
         runs = json.loads(api("actions/workflows/ci.yml/runs?branch=main&event=push&head_sha="
                               + env["GITHUB_SHA"]))["workflow_runs"]
         authorize(env, json.loads(api("branches/main")), runs)
+    elif mode == "audits":
+        # A change in either direction needs a fresh review, even a clean report.
+        for flags in ([], ["--omit=dev"]):
+            result = subprocess.run(["npm", "audit", "--json", *flags],
+                                    stdout=subprocess.PIPE, timeout=120)
+            report = json.loads(result.stdout)
+            digest = sha(json.dumps(report["vulnerabilities"], sort_keys=True).encode())
+            print(flags, digest, report["metadata"]["vulnerabilities"])
+            require(result.returncode == 1 and "error" not in report and digest ==
+                    "8261e9e56bb7ad39e675a5a7f84bdf23937e71d1f55410d5fb80178a67c41459",
+                    "Audit unavailable or different from issue #6")
     elif mode == "pack":
         require(sha(Path("package-lock.json").read_bytes()) == LOCK, "Lock changed")
         archive = package(Path("dist"))
