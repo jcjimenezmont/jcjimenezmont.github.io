@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tarfile
+import time
 import zipfile
 
 REPO = "jcjimenezmont/jcjimenezmont.github.io"
@@ -25,7 +26,28 @@ def sha(data):
 
 
 def api(path):
-    return subprocess.check_output(["gh", "api", f"repos/{REPO}/{path}"], timeout=45)
+    return subprocess.check_output(["gh", "api", f"repos/{REPO}/{path}"],
+                                   stderr=subprocess.PIPE, timeout=45)
+
+
+def uploaded(env):
+    # The REST index and ZIP can lag a successful upload. Never retry a
+    # mismatched listing, change IDs, or retry a deployment.
+    artifact_id = env["ARTIFACT_ID"]
+    require(artifact_id.isdigit(), "Missing upload ID")
+    for delay in (0, 2, 4, 8):
+        time.sleep(delay)
+        listing = json.loads(api(f"actions/runs/{env['GITHUB_RUN_ID']}/artifacts"))
+        if listing["total_count"] == 0 and not listing["artifacts"]:
+            continue
+        require(listing["total_count"] == len(listing["artifacts"]) == 1
+                and str(listing["artifacts"][0]["id"]) == artifact_id, "Unexpected upload")
+        try:
+            return listing, api(f"actions/artifacts/{artifact_id}/zip")
+        except subprocess.CalledProcessError as error:
+            if b"HTTP 404" not in (error.stderr or b""):
+                raise
+    raise ValueError("New artifact unavailable")
 
 
 def authorize(env, branch, runs):
@@ -143,10 +165,9 @@ if __name__ == "__main__":
         require(sha(Path("package-lock.json").read_bytes()) == LOCK, "Lock changed")
         check_dist(Path("dist"))
     elif mode == "verify":
-        listing = json.loads(api(f"actions/runs/{env['GITHUB_RUN_ID']}/artifacts"))
-        require(env["ARTIFACT_ID"].isdigit(), "Missing upload ID")
+        listing, transport = uploaded(env)
         local_tar = Path(env["RUNNER_TEMP"], "artifact.tar").read_bytes()
-        record = select(env, listing, api(f"actions/artifacts/{env['ARTIFACT_ID']}/zip"), local_tar)
+        record = select(env, listing, transport, local_tar)
         require(record["workflow"] == record["revision"], "Workflow SHA mismatch")
         with open(env["GITHUB_OUTPUT"], "a") as out:
             for field in ("id", "transport", "archive"):

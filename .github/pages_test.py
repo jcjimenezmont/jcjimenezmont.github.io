@@ -8,7 +8,7 @@ import tempfile
 import unittest
 import zipfile
 
-from pages import (authorize, check_dist, archive_manifest, manifest, select, contents, sha, REPO,
+from pages import (authorize, uploaded, check_dist, archive_manifest, manifest, select, contents, sha, REPO,
                    OWNER, BASELINE, LOCK)
 
 
@@ -203,6 +203,30 @@ class Gates(unittest.TestCase):
                 contents(specimen(mutate))
         with self.assertRaises(ValueError):
             contents(specimen()+b"unexpected")
+
+    def test_upload_visibility(self):
+        import subprocess
+        from unittest.mock import patch
+
+        env = dict(self.env, ARTIFACT_ID="123")
+        empty = b'{"total_count":0,"artifacts":[]}'
+        listed = b'{"total_count":1,"artifacts":[{"id":123}]}'
+        missing = subprocess.CalledProcessError(1, "gh", stderr=b"HTTP 404")
+        denied = subprocess.CalledProcessError(1, "gh", stderr=b"HTTP 403")
+        with patch("pages.time.sleep"), patch("pages.api") as api:
+            api.side_effect = [empty, listed, missing, listed, b"zip"]
+            self.assertEqual(uploaded(env)[1], b"zip")
+            self.assertEqual([x.args[0] for x in api.call_args_list if "zip" in x.args[0]],
+                             ["actions/artifacts/123/zip"] * 2)
+            api.side_effect = [empty] * 4
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                uploaded(env)
+            api.side_effect = [listed, denied]
+            with self.assertRaises(subprocess.CalledProcessError):
+                uploaded(env)
+            api.side_effect = [listed.replace(b"123", b"456")]
+            with self.assertRaisesRegex(ValueError, "Unexpected upload"):
+                uploaded(env)
 
     def test_artifact(self):
         raw = specimen()
