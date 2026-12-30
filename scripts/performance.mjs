@@ -88,13 +88,11 @@ async function measure(url, file) {
   }
 }
 try {
-  await serve(async ({ name, origin, hash, manifest }) => {
+  await serve(async ({ name, origin, hash, manifest, routes }) => {
     const pages = {};
     report.sites[name] = { hash, manifest, pages };
     const paths =
-      name === "production"
-        ? ["/", "/about/", "/projects/", "/projects/clearwallet/", "/blog/"]
-        : ["/blog/reading-test/", "/contact/"];
+      name === "production" ? routes : ["/blog/reading-test/", "/contact/"];
     for (const path of paths) {
       const runs = [];
       pages[path] = { runs };

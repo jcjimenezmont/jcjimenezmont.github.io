@@ -1,0 +1,517 @@
+{
+  "revision": "8a2fec28087eed4cb66fb9e53b0001f0a571ac75",
+  "lock": "a519ce412b91cd69c5f7bc6aae81ab1cd37dcf235700e04f43a47c0d98b90ed3",
+  "node": "v24.24.0",
+  "npm": "11.21.3",
+  "os": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:56 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6041",
+  "arch": "arm64",
+  "cpu": "Apple M4 Pro",
+  "cores": 12,
+  "memory": 25769803776,
+  "zone": "Europe/Madrid",
+  "browserDigest": "b949d8cf69169b2c6e8f7081eec75c3cd01d48b1f700c9c3fcd424e0890f0cda",
+  "flags": [
+    "--remote-debugging-port=9388",
+    "--disable-extensions",
+    "--lang=en-US"
+  ],
+  "settings": {
+    "port": 9388,
+    "onlyCategories": [
+      "performance"
+    ],
+    "output": "json",
+    "logLevel": "error",
+    "formFactor": "mobile",
+    "locale": "en-US",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 3,
+      "disabled": false
+    },
+    "throttlingMethod": "simulate",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "cpuSlowdownMultiplier": 4
+    }
+  },
+  "sites": {
+    "production": {
+      "hash": "29291de25d677811e0eaa1fabb5895401ced4972d6984f424f4ad96b120bdde9",
+      "manifest": [
+        {
+          "path": "/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "gzip": 20
+        },
+        {
+          "path": "/_astro/Layout.vfFFojDo.css",
+          "sha256": "23a90cb306de4bd8500f62fe09d501b5ee632f29aee42c0372db66c9e6aaa5a9",
+          "bytes": 15874,
+          "gzip": 4539
+        },
+        {
+          "path": "/about/index.html",
+          "sha256": "f0648d31311a4e9156382b07b55ca01bcd9111f9457821b909fa9cb6ca9128ef",
+          "bytes": 6222,
+          "gzip": 2309
+        },
+        {
+          "path": "/blog/beyond-infrastructure/index.html",
+          "sha256": "bc0bca1a162ff93e4c93eb1ec28bbd72199712aaa19efa6c30bffdb585a73e4e",
+          "bytes": 14262,
+          "gzip": 5153
+        },
+        {
+          "path": "/blog/index.html",
+          "sha256": "16f863926537c0235b0892bb6b1c94952d7010060bd17f38d086f6b152366c8b",
+          "bytes": 4927,
+          "gzip": 1901
+        },
+        {
+          "path": "/favicon-16.png",
+          "sha256": "aa620f3630a05245aef663d6bbc5bf87e288e4877fd165b7c918b45a2f438972",
+          "bytes": 244,
+          "gzip": 267
+        },
+        {
+          "path": "/favicon-32.png",
+          "sha256": "8a78ad9ab8497e384a2656b2410ea2999dae92d3e4232eb497fc50b7017171ee",
+          "bytes": 376,
+          "gzip": 399
+        },
+        {
+          "path": "/favicon-64.png",
+          "sha256": "316dd3f48d9ab7633359cea785116a8c24d58c5926f512e522987eaf06d3628f",
+          "bytes": 677,
+          "gzip": 700
+        },
+        {
+          "path": "/fonts/geist-LICENSE.txt",
+          "sha256": "f12f59163d92084b0473315ae4566cde0c1233d940ae464f5225a69c347cc691",
+          "bytes": 4387,
+          "gzip": 1970
+        },
+        {
+          "path": "/fonts/geist-latin-wght-normal.woff2",
+          "sha256": "3e202996e48d06daec2a1e70414902897107df770d6330c4c599190fa3fa9831",
+          "bytes": 29836,
+          "gzip": 29864
+        },
+        {
+          "path": "/fonts/jetbrains-mono-LICENSE.txt",
+          "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+          "bytes": 4399,
+          "gzip": 1970
+        },
+        {
+          "path": "/fonts/jetbrains-mono-latin-wght-normal.woff2",
+          "sha256": "71994b58182d2fc513ba3b7b540a23e4c9b27f75012c14c330229ee7ad0f228a",
+          "bytes": 39540,
+          "gzip": 39573
+        },
+        {
+          "path": "/index.html",
+          "sha256": "da9bfd5fd391266cc05edb40dfc3eb99ea1f1623020d7c706b6f729dbdc4159e",
+          "bytes": 11605,
+          "gzip": 3355
+        },
+        {
+          "path": "/projects/clearwallet/index.html",
+          "sha256": "2ce627cf4a209b65a6ba54e00f03fdbe6415c146e6ea2b3fa57d53abe170e3a2",
+          "bytes": 7494,
+          "gzip": 2724
+        },
+        {
+          "path": "/projects/index.html",
+          "sha256": "aa86a7b6b23c33a0475198dbc7485ad205b603a2e13d4b4c8d5cc8331ec5d29c",
+          "bytes": 4643,
+          "gzip": 1805
+        },
+        {
+          "path": "/robots.txt",
+          "sha256": "ec39b54199e15e1f5b482592d0b657addcef5e46080003abfb145b451d4c0930",
+          "bytes": 76,
+          "gzip": 92
+        },
+        {
+          "path": "/rss.xml",
+          "sha256": "4c20a5f7d2932b6bbd706238beda027777a0e9b496a103ac8e4e297b9e988588",
+          "bytes": 874,
+          "gzip": 471
+        },
+        {
+          "path": "/sitemap.xml",
+          "sha256": "ad88fd623b99e5850871ce1274c71544be8a35fa73de633501f290cb09fcd61f",
+          "bytes": 499,
+          "gzip": 200
+        },
+        {
+          "path": "/social.png",
+          "sha256": "e8855d97a6a4cfbfbccae47c4427466314eef9a971d475f9f5b76033bcee3b4a",
+          "bytes": 58465,
+          "gzip": 54137
+        }
+      ],
+      "pages": {
+        "/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.5704000000001,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.5704000000001,
+              "speed-index": 900.5704000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4652000000001,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4652000000001,
+              "speed-index": 900.4652000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4122,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4122,
+              "speed-index": 900.4122
+            }
+          ],
+          "median": 100
+        },
+        "/about/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4313,
+              "cumulative-layout-shift": 0.0005509228615428675,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4313,
+              "speed-index": 900.4313
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3721,
+              "cumulative-layout-shift": 0.0005509228615428675,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3721,
+              "speed-index": 900.3721
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.356,
+              "cumulative-layout-shift": 0.0005509228615428675,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.356,
+              "speed-index": 900.356
+            }
+          ],
+          "median": 100
+        },
+        "/projects/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4447,
+              "cumulative-layout-shift": 0.001333570000493861,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4447,
+              "speed-index": 900.4447
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3685,
+              "cumulative-layout-shift": 0.001333570000493861,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3685,
+              "speed-index": 900.3685
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3889999999999,
+              "cumulative-layout-shift": 0.001333570000493861,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3889999999999,
+              "speed-index": 900.3889999999999
+            }
+          ],
+          "median": 100
+        },
+        "/blog/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.2837999999999,
+              "cumulative-layout-shift": 0.002795380269984951,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.2837999999999,
+              "speed-index": 900.2837999999999
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3728000000001,
+              "cumulative-layout-shift": 0.002795380269984951,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3728000000001,
+              "speed-index": 900.3728000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4580000000001,
+              "cumulative-layout-shift": 0.002795380269984951,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4580000000001,
+              "speed-index": 900.4580000000001
+            }
+          ],
+          "median": 100
+        },
+        "/projects/clearwallet/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.5491999999999,
+              "cumulative-layout-shift": 0.01638377114170841,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.5491999999999,
+              "speed-index": 900.5491999999999
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3864000000001,
+              "cumulative-layout-shift": 0.01638377114170841,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3864000000001,
+              "speed-index": 900.3864000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3779999999999,
+              "cumulative-layout-shift": 0.01638377114170841,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3779999999999,
+              "speed-index": 900.3779999999999
+            }
+          ],
+          "median": 100
+        },
+        "/blog/beyond-infrastructure/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4045000000001,
+              "cumulative-layout-shift": 0.02511608964271182,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4045000000001,
+              "speed-index": 900.4045000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.3774000000001,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.3774000000001,
+              "speed-index": 900.3774000000001
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 900.4887000000001,
+              "cumulative-layout-shift": 0.02511608964271182,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 900.4887000000001,
+              "speed-index": 900.4887000000001
+            }
+          ],
+          "median": 100
+        }
+      }
+    },
+    "fixture": {
+      "hash": "b0e85fa016edfe917137cdd465f7042ff3720506a3aedbf42ce9f3a308b32b78",
+      "manifest": [
+        {
+          "path": "/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "gzip": 20
+        },
+        {
+          "path": "/_astro/Layout.M6c4wtSN.css",
+          "sha256": "0f6bcae71605e6f03f9cc74bb086d635c2797722d212b820c34591237f2c74bc",
+          "bytes": 13921,
+          "gzip": 4175
+        },
+        {
+          "path": "/about/index.html",
+          "sha256": "f0087ea3b8c34a39f1b6595326c8a106d784dd2590f87a67cfc88a0561f120b1",
+          "bytes": 6262,
+          "gzip": 2320
+        },
+        {
+          "path": "/blog/index.html",
+          "sha256": "15ab2a8d19cb80297555c5eb4b89d1f012b91dba0333575ff7b6afc9bc3b4255",
+          "bytes": 4699,
+          "gzip": 1798
+        },
+        {
+          "path": "/blog/reading-test/index.html",
+          "sha256": "6cd3215af1f0a2c1172a9f88566935cef5d8038c39b00b0f6b6ac6e7a9f2a5d2",
+          "bytes": 6956,
+          "gzip": 2599
+        },
+        {
+          "path": "/contact/index.html",
+          "sha256": "f91dfb027124c567dca1c4481158a733f2563de62874ad2990cdcbdfc05a5283",
+          "bytes": 4185,
+          "gzip": 1626
+        },
+        {
+          "path": "/favicon-16.png",
+          "sha256": "aa620f3630a05245aef663d6bbc5bf87e288e4877fd165b7c918b45a2f438972",
+          "bytes": 244,
+          "gzip": 267
+        },
+        {
+          "path": "/favicon-32.png",
+          "sha256": "8a78ad9ab8497e384a2656b2410ea2999dae92d3e4232eb497fc50b7017171ee",
+          "bytes": 376,
+          "gzip": 399
+        },
+        {
+          "path": "/favicon-64.png",
+          "sha256": "316dd3f48d9ab7633359cea785116a8c24d58c5926f512e522987eaf06d3628f",
+          "bytes": 677,
+          "gzip": 700
+        },
+        {
+          "path": "/fonts/geist-LICENSE.txt",
+          "sha256": "f12f59163d92084b0473315ae4566cde0c1233d940ae464f5225a69c347cc691",
+          "bytes": 4387,
+          "gzip": 1970
+        },
+        {
+          "path": "/fonts/geist-latin-wght-normal.woff2",
+          "sha256": "3e202996e48d06daec2a1e70414902897107df770d6330c4c599190fa3fa9831",
+          "bytes": 29836,
+          "gzip": 29864
+        },
+        {
+          "path": "/fonts/jetbrains-mono-LICENSE.txt",
+          "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+          "bytes": 4399,
+          "gzip": 1970
+        },
+        {
+          "path": "/fonts/jetbrains-mono-latin-wght-normal.woff2",
+          "sha256": "71994b58182d2fc513ba3b7b540a23e4c9b27f75012c14c330229ee7ad0f228a",
+          "bytes": 39540,
+          "gzip": 39573
+        },
+        {
+          "path": "/index.html",
+          "sha256": "248ffabf5d614df9bc277df393b008dc05b3a5ca5a068c8ef7619db7f344e545",
+          "bytes": 10508,
+          "gzip": 3105
+        },
+        {
+          "path": "/projects/index.html",
+          "sha256": "941e6f285c0ee1316be9308095a401ac7a2e741a031b05c103e78930159da7f2",
+          "bytes": 4108,
+          "gzip": 1602
+        },
+        {
+          "path": "/robots.txt",
+          "sha256": "ec39b54199e15e1f5b482592d0b657addcef5e46080003abfb145b451d4c0930",
+          "bytes": 76,
+          "gzip": 92
+        },
+        {
+          "path": "/rss.xml",
+          "sha256": "842051e7d959f4038e38d13a190ea9897345903a3695f4550130f5805a70ac8f",
+          "bytes": 679,
+          "gzip": 383
+        },
+        {
+          "path": "/sitemap.xml",
+          "sha256": "55fa1b74e92d6beaf5d647e2153dd4bdad4df439bc9a3011c028eda72ffb4fae",
+          "bytes": 477,
+          "gzip": 188
+        },
+        {
+          "path": "/social.png",
+          "sha256": "e8855d97a6a4cfbfbccae47c4427466314eef9a971d475f9f5b76033bcee3b4a",
+          "bytes": 58465,
+          "gzip": 54137
+        }
+      ],
+      "pages": {
+        "/blog/reading-test/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.4358,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.4358,
+              "speed-index": 750.4358
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.3861999999999,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.3861999999999,
+              "speed-index": 750.3861999999999
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.4466,
+              "cumulative-layout-shift": 0,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.4466,
+              "speed-index": 750.4466
+            }
+          ],
+          "median": 100
+        },
+        "/contact/": {
+          "runs": [
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.4202,
+              "cumulative-layout-shift": 0.000858414691241212,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.4202,
+              "speed-index": 750.4202
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.3821,
+              "cumulative-layout-shift": 0.000858414691241212,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.3821,
+              "speed-index": 750.3821
+            },
+            {
+              "score": 100,
+              "largest-contentful-paint": 750.4689000000001,
+              "cumulative-layout-shift": 0.000858414691241212,
+              "total-blocking-time": 0,
+              "first-contentful-paint": 750.4689000000001,
+              "speed-index": 750.4689000000001
+            }
+          ],
+          "median": 100
+        }
+      }
+    }
+  }
+}
