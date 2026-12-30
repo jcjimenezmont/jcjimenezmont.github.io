@@ -1,12 +1,52 @@
-name: Isolated reviewer probe
+name: Artifact verification only
 on:
   workflow_dispatch:
 permissions: {}
 jobs:
-  probe:
+  validate:
     if: github.repository == 'jcjimenezmont/jcjimenezmont.github.io' && github.actor_id == '220719687' && github.triggering_actor == 'jcjimenezmont' && github.ref == 'refs/heads/feature/activate-production-deployment' && github.run_attempt == 1
-    environment: portfolio-approval-test
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      id: ${{ steps.upload.outputs.artifact-id }}
+      transport: ${{ steps.upload.outputs.artifact-digest }}
+      archive: ${{ steps.pack.outputs.archive }}
     steps:
-      - run: echo "Review probe only. No checkout or deployment."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci
+      - run: git diff --exit-code -- package-lock.json
+      - run: npm ls --all > "$RUNNER_TEMP/tree.log"
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check
+      - run: npm run test:content
+      - run: npm run build
+      - run: node .github/check-homepage.mjs
+      - run: node_modules/.bin/playwright-core install --with-deps chromium --no-shell
+      - run: npm run quality
+      - id: pack
+        run: python3 .github/pages.py pack
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ runner.temp }}/artifact.tar
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 2
+      - name: Verify the uploaded ZIP by ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          TRANSPORT: ${{ steps.upload.outputs.artifact-digest }}
+          ARCHIVE: ${{ steps.pack.outputs.archive }}
+        run: python3 .github/pages.py verify
