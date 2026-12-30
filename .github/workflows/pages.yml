@@ -1,12 +1,12 @@
-name: Pages dry run
-
+name: Isolated reviewer probe
 on:
   workflow_dispatch:
-
 permissions: {}
-
 jobs:
-  dry-run:
-    permissions:
-      contents: read
-    uses: ./.github/workflows/ci.yml
+  probe:
+    if: github.repository == 'jcjimenezmont/jcjimenezmont.github.io' && github.actor_id == '220719687' && github.triggering_actor == 'jcjimenezmont' && github.ref == 'refs/heads/feature/activate-production-deployment' && github.run_attempt == 1
+    environment: portfolio-approval-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Review probe only. No checkout or deployment."
