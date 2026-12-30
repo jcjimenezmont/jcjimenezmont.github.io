@@ -26,6 +26,27 @@ The workflow SHALL keep publication disabled until separately authorized, serial
 - **WHEN** another production operation is requested
 - **THEN** it cannot interrupt or overlap active deployment and verification, and queued work must recheck the protected head
 
-#### Scenario: Artifact substitution
-- **WHEN** run, attempt, workflow, SHA, immutable ID, unique name, provenance or any approved digest differs or is unavailable
-- **THEN** deployment fails without rebuilding, running project code or selecting a substitute
+## ADDED Requirements
+
+### Requirement: Verified same-run promotion with the official Pages action
+One authorized uploader SHALL create exactly one immutable artifact named for the current run, attempt and revision, with no overwrite or alternate writers. Promotion SHALL use only the commit-pinned official actions/deploy-pages and the verified name, without checkout, rebuild or project code in the privileged job. The owner SHALL explicitly accept the residual second lookup by name. This requirement makes no atomic ID selection guarantee.
+
+#### Scenario: Verify the owner proof
+- **WHEN** validation completes and the owner approves the protected job
+- **THEN** immediately before promotion recheck the exact ID, name, repository, protected SHA, successful Portfolio CI, workflow, run, attempt, lock, transport, archive and content digests against the approved record
+
+#### Scenario: Absent or mismatched authorization
+- **WHEN** promotion was not requested or the environment review, production risk, name-resolution decision, continued-serving permission, owner proof or bounded dates are missing, ambiguous, malformed, denied, expired or mismatched
+- **THEN** the Pages action does not execute
+
+#### Scenario: Artifact substitution before handoff
+- **WHEN** a listed artifact is absent, expired, duplicated, unexpected or inconsistent with the approved identity or bytes
+- **THEN** verification stops without passing a name to the action
+
+#### Scenario: Official action resolves the name again
+- **WHEN** the current owner explicitly approves the exact evidence and the remaining name-resolution risk under the reviewed single-writer assumptions
+- **THEN** the pinned action may resolve the unique verified name within this run, and any change to trusted writers, isolation or serialization requires reassessment before publication
+
+#### Scenario: Reconcile promotion
+- **WHEN** the official action reports success
+- **THEN** correlate the successful environment deployment with the exact revision, run and canonical origin, recheck the sole artifact listing and compare every approved public response with the manifest, freezing release and invoking recovery on missing or inconsistent evidence

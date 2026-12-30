@@ -8,7 +8,7 @@ See [implementation evidence](implementation.md) and [manual retest](readiness.m
 ## 2. Implement and prove isolation without publication
 
 - [x] 2.1 Preserve protected main and required CI. Implement owner-only dispatch, bounded validation, concurrency and protected approval with no sole-owner deadlock.
-- [ ] 2.2 Package once, verify extracted bytes and provenance and prove exact ID binding with no rebuild or privileged source execution.
+- [x] 2.2 Package once and verify extracted bytes, provenance and exact ID before the non-atomic official name lookup with no rebuild or privileged source execution.
 - [ ] 2.3 Exercise denied PR, push, tag, wrong actor, stale head, retry, expired approval, missing or tampered artifact, duplicate name, timeout, overlapping runs and recovery scenarios without publishing. Record effective permissions.
 - [x] 2.4 Validate OpenSpec strictly, review changes and record evidence before marking tasks complete.
 

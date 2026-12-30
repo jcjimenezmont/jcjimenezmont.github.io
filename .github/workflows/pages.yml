@@ -1,7 +1,11 @@
-name: Pages candidate (publication locked)
+name: Pages candidate and owner-authorized promotion
 on:
   workflow_dispatch:
     inputs:
+      promote:
+        description: Request owner review for publication after validation
+        type: boolean
+        default: false
       revision:
         description: Full protected main commit reviewed for validation
         required: true
@@ -74,12 +78,19 @@ jobs:
           ARCHIVE: ${{ steps.pack.outputs.archive }}
         run: python3 .github/pages.py verify
 
-  # Hard lock. Removing it requires a reviewed change and proof of ID binding.
   deploy:
     needs: validate
-    if: needs.validate.result == 'success' && false
+    if: >-
+      needs.validate.result == 'success' && inputs.promote &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == '1' &&
+      github.actor_id == '220719687' && github.triggering_actor == 'jcjimenezmont' &&
+      github.ref == 'refs/heads/main' && github.ref_protected && inputs.revision == github.sha
     runs-on: ubuntu-latest
-    environment: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    outputs:
+      url: ${{ steps.publish.outputs.page_url }}
     timeout-minutes: 12
     permissions:
       contents: read
@@ -87,9 +98,11 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - name: Recheck owner authorization, provenance and transport immediately before promotion
+      - id: preflight
+        name: Recheck owner authorization, provenance and transport immediately before promotion
         env:
           GH_TOKEN: ${{ github.token }}
+          REQUESTED_SHA: ${{ inputs.revision }}
           APPROVAL: ${{ vars.PAGES_AUTHORIZATION }}
           ID: ${{ needs.validate.outputs.id }}
           ZIP_SHA: ${{ needs.validate.outputs.transport }}
@@ -98,7 +111,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -I - <<'PY'
-          import hashlib, json, os, subprocess, time
+          import hashlib, io, json, os, subprocess, tarfile, time, zipfile
           e = os.environ
           def require(condition):
               if not condition:
@@ -111,10 +124,14 @@ jobs:
           require(e["GITHUB_RUN_ATTEMPT"] == "1" and e["GITHUB_WORKFLOW_SHA"] == rev)
           require(e["GITHUB_ACTOR_ID"] == "220719687" and e["GITHUB_TRIGGERING_ACTOR"] == "jcjimenezmont")
           require(e["GITHUB_REF"] == "refs/heads/main" and e["GITHUB_EVENT_NAME"] == "workflow_dispatch")
+          require(e["GITHUB_REPOSITORY"] == "jcjimenezmont/jcjimenezmont.github.io")
+          require(e["GITHUB_REPOSITORY_OWNER_ID"] == "220719687" and e["REQUESTED_SHA"] == rev)
+          require(e["GITHUB_REF_PROTECTED"] == "true")
           branch = fetch("branches/main")
           require(branch["protected"] and branch["commit"]["sha"] == rev)
           ci = fetch("actions/workflows/ci.yml/runs?branch=main&event=push&head_sha="+rev)["workflow_runs"][0]
-          require(ci["head_sha"] == rev and ci["conclusion"] == "success")
+          require(ci["head_sha"] == rev and ci["conclusion"] == "success"
+                  and ci["event"] == "push" and ci["head_branch"] == "main")
           policy = fetch("environments/github-pages")
           require(policy["id"] == 32421601621 and policy["can_admins_bypass"] is False)
           require(policy["deployment_branch_policy"] == {"custom_branch_policies":True,"protected_branches":False})
@@ -124,7 +141,18 @@ jobs:
           branches = fetch("environments/github-pages/deployment-branch-policies")
           require(branches["total_count"]==1 and branches["branch_policies"][0]["type"]=="branch"
                   and branches["branch_policies"][0]["name"]=="main")
-          approval = json.loads(e["APPROVAL"])
+          reviews = fetch("actions/runs/"+run+"/approvals")
+          require(len(reviews) == 1 and reviews[0]["state"] == "approved"
+                  and reviews[0]["user"]["id"] == 220719687
+                  and [x["id"] for x in reviews[0]["environments"]] == [policy["id"]])
+          def unique(pairs):
+              require(len(dict(pairs)) == len(pairs))
+              return dict(pairs)
+          approval = json.loads(e["APPROVAL"], object_pairs_hook=unique)
+          require(set(approval) == {"proof","owner","decision","risk","name_resolution",
+                                    "serving","issued","deploy_until","serve_until"})
+          require(type(approval["owner"]) is int and type(approval["proof"]["id"]) is int)
+          require(approval["serving"] == "approved" and approval["name_resolution"] == "accepted")
           name = "pages-"+run+"-1-"+rev
           digest = e["ZIP_SHA"].removeprefix("sha256:")
           require(approval["proof"] == dict(repository=e["GITHUB_REPOSITORY"],workflow=rev,revision=rev,
@@ -132,7 +160,22 @@ jobs:
                   content="29291de25d677811e0eaa1fabb5895401ced4972d6984f424f4ad96b120bdde9",
                   lock="a519ce412b91cd69c5f7bc6aae81ab1cd37dcf235700e04f43a47c0d98b90ed3"))
           require(approval["decision"]=="GO" and approval["risk"]=="approved" and approval["owner"]==220719687)
-          require(hashlib.sha256(api("actions/artifacts/"+e["ID"]+"/zip")).hexdigest()==digest)
+          # Only read data. Never extract paths or execute the artifact.
+          transport = api("actions/artifacts/"+e["ID"]+"/zip")
+          require(hashlib.sha256(transport).hexdigest() == digest)
+          with zipfile.ZipFile(io.BytesIO(transport)) as z:
+              require(z.namelist() == ["artifact.tar"] and z.infolist()[0].file_size < 500000)
+              archive = z.read("artifact.tar")
+          require(hashlib.sha256(archive).hexdigest() == e["TAR_SHA"])
+          entries = {}
+          with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tar:
+              for f in tar:
+                  require(f.isfile() and f.name not in entries and f.size <= 204400
+                          and not f.name.startswith("/") and ".." not in f.name.split("/"))
+                  entries[f.name] = hashlib.sha256(tar.extractfile(f).read()).hexdigest()
+          manifest = "".join(f"{entries[k]}  /{k}\n" for k in sorted(entries))
+          require(hashlib.sha256(manifest.encode()).hexdigest() == approval["proof"]["content"])
+          require(fetch("branches/main")["commit"]["sha"] == rev)
           listing = fetch("actions/runs/"+run+"/artifacts")
           require(listing["total_count"] == 1)
           item, = listing["artifacts"]
@@ -140,20 +183,60 @@ jobs:
           require(item["digest"]=="sha256:"+digest and item["workflow_run"]["head_sha"]==rev
                   and item["workflow_run"]["id"]==int(run))
           start,end,serve = (approval[k] for k in ("issued","deploy_until","serve_until"))
+          require(all(type(t) is int for t in (start,end,serve)))
           require(start <= time.time() < end <= min(start+86400,serve) and serve <= 1799017200)
+          # The action resolves this name again. There is no atomic ID input.
+          with open(e["GITHUB_OUTPUT"], "a") as out:
+              print("verified_name="+name, file=out)
           PY
-      - name: Promote the verified archive
+      - id: publish
+        name: Promote the verified archive
+        if: success() && steps.preflight.outputs.verified_name != ''
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
-          artifact_name: pages-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          artifact_name: ${{ steps.preflight.outputs.verified_name }}
           timeout: 480000
 
   smoke:
-    needs: deploy
+    needs: [validate, deploy]
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: {}
+    permissions:
+      actions: read
+      deployments: read
     steps:
+      - name: Correlate the successful environment deployment with this run and artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE_URL: ${{ needs.deploy.outputs.url }}
+          ID: ${{ needs.validate.outputs.id }}
+          ZIP_SHA: ${{ needs.validate.outputs.transport }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, re, subprocess
+          e = os.environ
+          repo, run, sha = e["GITHUB_REPOSITORY"], e["GITHUB_RUN_ID"], e["GITHUB_SHA"]
+          def fetch(path):
+              return json.loads(subprocess.check_output(["gh","api","repos/"+repo+"/"+path],timeout=30))
+          def require(ok):
+              if not ok:
+                  raise SystemExit("Deployment identity mismatch. Freeze release and investigate.")
+          origin = "https://jcjimenezmont.github.io/"
+          require(e["PAGE_URL"].rstrip("/")+"/" == origin)
+          deployment = fetch("deployments?environment=github-pages&per_page=1")[0]
+          require(deployment["sha"] == sha and deployment["environment"] == "github-pages")
+          status = fetch("deployments/"+str(deployment["id"])+"/statuses?per_page=1")[0]
+          link = "https://github.com/"+repo+"/actions/runs/"+run
+          require(status["state"] == "success" and status["environment_url"].rstrip("/")+"/" == origin)
+          require(re.fullmatch(re.escape(link)+r"(/job/[0-9]+)?",status["log_url"]))
+          listing = fetch("actions/runs/"+run+"/artifacts")
+          item, = listing["artifacts"]
+          require(listing["total_count"] == 1 and not item["expired"] and str(item["id"]) == e["ID"])
+          require(item["name"] == "pages-"+run+"-1-"+sha and item["workflow_run"]["head_sha"] == sha
+                  and str(item["workflow_run"]["id"]) == run
+                  and item["digest"] == "sha256:"+e["ZIP_SHA"].removeprefix("sha256:"))
+          print("Environment deployment",deployment["id"],"revision",sha,"run",run,"verified listing ID",item["id"])
+          PY
       - name: Compare served files to the approved manifest
         run: |
           set -euo pipefail

@@ -48,17 +48,32 @@ class Gates(unittest.TestCase):
         from unittest.mock import patch
 
         workflow = Path(".github/workflows/pages.yml").read_text()
-        self.assertIn("if: needs.validate.result == 'success' && false", workflow)
+        self.assertIn("needs.validate.result == 'success' && inputs.promote", workflow)
+        self.assertIn("if: success() && steps.preflight.outputs.verified_name != ''", workflow)
+        self.assertIn("artifact_name: ${{ steps.preflight.outputs.verified_name }}", workflow)
+        self.assertEqual(workflow.count("uses: actions/upload-artifact@"), 1)
+        self.assertIn("overwrite: false", workflow)
+        self.assertEqual(workflow.count("uses:"), 4)
+        self.assertIn("type: boolean\n        default: false", workflow)
+        self.assertEqual(workflow.count("pages: write"), 1)
+        self.assertEqual(workflow.count("id-token: write"), 1)
+        self.assertEqual(workflow.count("uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346"), 1)
+        self.assertNotIn("actions/checkout", workflow.split("  deploy:")[1])
         self.assertIn("cancel-in-progress: false", workflow)
         code = textwrap.dedent(workflow.split("python3 -I - <<'PY'\n")[1].split("\n          PY\n")[0])
         revision = self.env["GITHUB_SHA"]
         name = "pages-11-1-" + revision
-        digest = sha(b"ZIP")
+        raw = package(Path("dist"))
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as archive:
+            archive.writestr("artifact.tar", raw)
+        data = stream.getvalue()
+        digest = sha(data)
         proof = dict(repository=REPO, workflow=revision, revision=revision, run="11",
-                     attempt="1", id=123, name=name, transport=digest, archive="a"*64,
+                     attempt="1", id=123, name=name, transport=digest, archive=sha(raw),
                      content=BASELINE, lock=LOCK)
         approval = dict(proof=proof, decision="GO", risk="approved", owner=int(OWNER),
-                        issued=100, deploy_until=200, serve_until=300)
+                        name_resolution="accepted", serving="approved", issued=100, deploy_until=200, serve_until=300)
         api = {
             "branches/main": self.branch,
             "actions/workflows/ci.yml/runs?branch=main&event=push&head_sha="+revision:
@@ -69,6 +84,8 @@ class Gates(unittest.TestCase):
                                        reviewers=[dict(reviewer=dict(id=int(OWNER)))])]),
             "environments/github-pages/deployment-branch-policies":
                 dict(total_count=1, branch_policies=[dict(type="branch", name="main")]),
+            "actions/runs/11/approvals": [dict(state="approved", user=dict(id=int(OWNER)),
+                                                environments=[dict(id=32421601621)])],
             "actions/runs/11/artifacts": dict(total_count=1, artifacts=[
                 dict(id=123, name=name, expired=False, digest="sha256:"+digest,
                      workflow_run=dict(head_sha=revision, id=11))]),
@@ -76,26 +93,81 @@ class Gates(unittest.TestCase):
 
         def request(args, timeout):
             key = args[2].removeprefix("repos/"+REPO+"/")
-            return b"ZIP" if key == "actions/artifacts/123/zip" else json.dumps(api[key]).encode()
+            return data if key == "actions/artifacts/123/zip" else json.dumps(api[key]).encode()
 
-        def run(**changes):
-            env = dict(self.env, ID="123", ZIP_SHA=digest, TAR_SHA=proof["archive"],
-                       APPROVAL=json.dumps(dict(approval, **changes)))
-            with patch.dict(os.environ, env, clear=True), patch("time.time", return_value=150), \
-                    patch("subprocess.check_output", side_effect=request):
-                exec(code, {})
+        def run(payload=None, **changes):
+            with tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp)/"outputs"
+                env = dict(self.env, ID="123", ZIP_SHA=digest, TAR_SHA=proof["archive"],
+                           REQUESTED_SHA=revision, GITHUB_OUTPUT=str(output),
+                           APPROVAL=json.dumps(dict(approval, **changes)) if payload is None else payload)
+                with patch.dict(os.environ, env, clear=True), patch("time.time", return_value=150), \
+                        patch("subprocess.check_output", side_effect=request):
+                    exec(code, {})
+                self.assertEqual(output.read_text().strip(), "verified_name="+name)
 
         run()
+        for value in ["", "not-json", "{}", "null", '{"owner":1,"owner":2}']:
+            with self.subTest(value=value), self.assertRaises((ValueError, TypeError, SystemExit)):
+                run(payload=value)
         for change in [dict(decision="NO"), dict(risk="unsigned"), dict(deploy_until=150),
                        dict(issued=151), dict(serve_until=1799017201), dict(deploy_until=99999),
-                       dict(proof=dict(proof, id=234)), dict(proof=dict(proof, archive="other"))]:
+                       dict(issued=True), dict(serve_until=160), dict(deploy_until=180.5),
+                       dict(owner=1), dict(serving="pending"), dict(name_resolution="pending"),
+                       dict(extra="ambiguous")]:
             with self.subTest(change=change), self.assertRaises(SystemExit):
                 run(**change)
-        with patch.dict(os.environ, self.env), patch("subprocess.check_output", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+        for field in proof:
+            with self.subTest(field=field), self.assertRaises(SystemExit):
+                run(proof=dict(proof, **{field: 234 if field=="id" else "unexpected"}))
+        for key, value in [("actions/runs/11/approvals", []),
+                           ("actions/runs/11/approvals", [dict(state="rejected")]),
+                           ("actions/runs/11/artifacts", dict(total_count=0, artifacts=[])),
+                           ("actions/runs/11/artifacts", dict(total_count=2, artifacts=[{},{}]))]:
+            with patch.dict(api, {key:value}), self.assertRaises(SystemExit):
+                run()
+        item = api["actions/runs/11/artifacts"]["artifacts"][0]
+        for field, value in dict(expired=True, id=999, name="other", digest="wrong").items():
+            with patch.dict(item, {field:value}), self.assertRaises(SystemExit):
+                run()
+        with patch.dict(os.environ, dict(self.env, REQUESTED_SHA=revision)), \
+                patch("subprocess.check_output", side_effect=TimeoutError), self.assertRaises(TimeoutError):
             exec(code, {})
         api["environments/github-pages"]["can_admins_bypass"] = True
         with self.assertRaises(SystemExit):
             run()
+
+    def test_deployment_identity(self):
+        import json
+        import os
+        import textwrap
+        from unittest.mock import patch
+
+        workflow = Path(".github/workflows/pages.yml").read_text()
+        code = textwrap.dedent(workflow.split("python3 -I - <<'PY'\n")[2].split("\n          PY\n")[0])
+        listed = workflow.split("<<'MANIFEST'\n")[1].split("\n          MANIFEST")[0]
+        self.assertEqual(sha((textwrap.dedent(listed)+"\n").encode()), BASELINE)
+        origin = "https://jcjimenezmont.github.io/"
+        revision = self.env["GITHUB_SHA"]
+        deployment = dict(id=555, sha=revision, environment="github-pages")
+        status = dict(state="success", environment_url=origin,
+                      log_url=f"https://github.com/{REPO}/actions/runs/11/job/222")
+        item = dict(id=123, name="pages-11-1-"+revision, expired=False,
+                    workflow_run=dict(head_sha=revision, id=11), digest="sha256:digest")
+        api = {"deployments?environment=github-pages&per_page=1": [deployment],
+               "deployments/555/statuses?per_page=1": [status],
+               "actions/runs/11/artifacts": dict(total_count=1, artifacts=[item])}
+        def request(args, timeout):
+            return json.dumps(api[args[2].removeprefix("repos/"+REPO+"/")]).encode()
+        with patch.dict(os.environ, dict(self.env, PAGE_URL=origin, ID="123", ZIP_SHA="digest")), \
+                patch("subprocess.check_output", side_effect=request), patch("builtins.print"):
+            exec(code, {})
+            for obj, change in [(deployment, dict(sha="stale")), (status, dict(state="failure")),
+                                (status, dict(log_url=status["log_url"].replace("/11/", "/111/"))),
+                                (status, dict(environment_url="https://example.org/")),
+                                (item, dict(id=999)), (item, dict(digest="wrong"))]:
+                with patch.dict(obj, change), self.assertRaises(SystemExit):
+                    exec(code, {})
 
     def test_artifact(self):
         raw = package(Path("dist"))
