@@ -2,6 +2,12 @@
 
 **Hold for owner review.** See [implementation evidence and blockers](implementation.md) and [deferred Tailwind investigation](../../tailwind-source-review.md). Feature and manual acceptance are complete for the reviewed candidate. No final activation revision, protected promotion proof, production risk decision, live smoke pass or release authorization exists. The historical Jekyll site is still live at the portfolio origin, deployment 8908298186 from 29c564f87bc30c083d3137d5e7226fdfd89426de on 28 December. Its HTTP response cannot establish portfolio readiness.
 
+## Option A checkpoint · 30 December 2026
+
+The owner chose the existing pinned official Pages action. [Acceptance criteria](specs/delivery/spec.md) require exact preflight ID verification and explicitly retain residual name-resolution risk. [Authorization procedure](implementation.md) requires distinct owner decisions on deployment, issue #6, name resolution and continued serving. All are pending. The initial candidate below remains the content baseline. The locked protected revision b233c000d3762edfcef12e9722f1dd75285df81c passed [Portfolio CI](https://github.com/jcjimenezmont/jcjimenezmont.github.io/actions/runs/52772525333). A new protected revision, CI and fresh run-specific proof are required after this PR. No earlier artifact is authorized.
+
+Issue #6 remains open. Both repeated audits matched the nine findings below by canonical vulnerability-object SHA-256 8261e9e56bb7ad39e675a5a7f84bdf23937e71d1f55410d5fb80178a67c41459. Registry review still finds Astro 7.5.5 using SVGO ^4.1.0, css-select 6.0.0 requiring css-what ^7 and domutils ^3.2.2, and no compatible fixed chain. No production acceptance or extension.
+
 ## Reviewed candidate
 
 | Evidence | Value |
