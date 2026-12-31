@@ -1,5 +1,7 @@
 # v1.0.0 release readiness · 30 December 2026
 
+> Historical checkpoint. See [final production acceptance and owner handover](acceptance.md) for the superseding decision and results.
+
 **Hold for owner review.** See [implementation evidence and blockers](implementation.md) and [deferred Tailwind investigation](../../tailwind-source-review.md). Feature and manual acceptance are complete for the reviewed candidate. No final activation revision, protected promotion proof, production risk decision, live smoke pass or release authorization exists. The historical Jekyll site is still live at the portfolio origin, deployment 8908298186 from 29c564f87bc30c083d3137d5e7226fdfd89426de on 28 December. Its HTTP response cannot establish portfolio readiness.
 
 ## Failed deployment and packaging remediation
